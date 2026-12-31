@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { loginUser } from '../store/authSlice';
 import { toast } from 'react-toastify';
 import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle, ShieldCheck, BellRing, Wallet, ArrowLeft } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
 
 const Login = () => {
   const dispatch = useDispatch();
@@ -77,9 +78,12 @@ const Login = () => {
       {/* Right Form Panel */}
       <div className="lg:col-span-7 flex flex-col justify-center px-6 py-12 sm:px-12">
         <div className="w-full max-w-md mx-auto">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-ink mb-8">
-            <ArrowLeft size={14} /> Back to home
-          </Link>
+          <div className="flex items-center justify-between mb-8">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-ink">
+              <ArrowLeft size={14} /> Back to home
+            </Link>
+            <ThemeToggle compact />
+          </div>
 
           <h1 className="font-heading text-3xl font-bold text-ink">Sign in</h1>
           <p className="mt-1.5 text-sm text-ink-secondary">

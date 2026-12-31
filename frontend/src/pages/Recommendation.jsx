@@ -260,7 +260,7 @@ const Recommendation = () => {
 
                   <div className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center">
                     <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
-                      <circle cx="32" cy="32" r="26" fill="none" stroke="#e3e8e6" strokeWidth="5" />
+                      <circle cx="32" cy="32" r="26" fill="none" stroke="rgb(var(--line))" strokeWidth="5" />
                       <circle
                         cx="32"
                         cy="32"

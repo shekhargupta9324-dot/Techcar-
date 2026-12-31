@@ -32,6 +32,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
+import { useTheme } from '../context/ThemeContext';
 
 const TYPE_META = {
   Service: { icon: Receipt, color: '#0f3d2e' },
@@ -53,6 +54,8 @@ const formatCurrency = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 
 const PaymentTracker = () => {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [payments, setPayments] = useState([]);
   const [stats, setStats] = useState(null);
   const [cars, setCars] = useState([]);
@@ -150,21 +153,35 @@ const PaymentTracker = () => {
 
   const pieData = useMemo(() => {
     if (!stats) return [];
+    const palette = {
+      Service: isDark ? '#72d6ab' : '#0f3d2e',
+      Challan: isDark ? '#f5b041' : '#b96f00',
+      Insurance: isDark ? '#4ade80' : '#15803d',
+      RoadTax: isDark ? '#60a5fa' : '#2b6cb0',
+      Other: isDark ? '#94a3b8' : '#60706b',
+    };
     return TYPES.filter((t) => stats.byType[t] > 0).map((t) => ({
       name: t,
       value: stats.byType[t],
-      color: TYPE_META[t].color,
+      color: palette[t] || TYPE_META[t].color,
     }));
-  }, [stats]);
+  }, [stats, isDark]);
 
   const barData = useMemo(() => {
     if (!stats) return [];
+    const palette = {
+      Service: isDark ? '#72d6ab' : '#0f3d2e',
+      Challan: isDark ? '#f5b041' : '#b96f00',
+      Insurance: isDark ? '#4ade80' : '#15803d',
+      RoadTax: isDark ? '#60a5fa' : '#2b6cb0',
+      Other: isDark ? '#94a3b8' : '#60706b',
+    };
     return TYPES.map((t) => ({
       name: t,
       amount: stats.byType[t] || 0,
-      fill: TYPE_META[t].color,
+      fill: palette[t] || TYPE_META[t].color,
     }));
-  }, [stats]);
+  }, [stats, isDark]);
 
   if (loading) {
     return (
@@ -227,23 +244,23 @@ const PaymentTracker = () => {
             <div className="w-full min-w-0 h-[220px]">
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={barData} barSize={32} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#45524e', fontSize: 12 }} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: isDark ? '#b3c2bc' : '#45524e', fontSize: 12 }} />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: '#60706b', fontSize: 11 }}
+                    tick={{ fill: isDark ? '#8a9c95' : '#60706b', fontSize: 11 }}
                     tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`}
                   />
                   <Tooltip
                     contentStyle={{
-                      background: '#ffffff',
-                      border: '1px solid #d7dfdc',
+                      background: isDark ? '#161f1c' : '#ffffff',
+                      border: isDark ? '1px solid #2b3c35' : '1px solid #d7dfdc',
                       borderRadius: 8,
                       fontSize: 13,
-                      color: '#141918',
+                      color: isDark ? '#edf2ef' : '#141918',
                     }}
                     formatter={(value) => [formatCurrency(value), 'Amount']}
-                    cursor={{ fill: 'rgba(15,61,46,0.06)' }}
+                    cursor={{ fill: isDark ? 'rgba(114,214,171,0.08)' : 'rgba(15,61,46,0.06)' }}
                   />
                   <Bar dataKey="amount" radius={[6, 6, 0, 0]} isAnimationActive={false}>
                     {barData.map((entry) => (
@@ -270,11 +287,11 @@ const PaymentTracker = () => {
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        background: '#ffffff',
-                        border: '1px solid #d7dfdc',
+                        background: isDark ? '#161f1c' : '#ffffff',
+                        border: isDark ? '1px solid #2b3c35' : '1px solid #d7dfdc',
                         borderRadius: 8,
                         fontSize: 13,
-                        color: '#141918',
+                        color: isDark ? '#edf2ef' : '#141918',
                       }}
                       formatter={(value) => [formatCurrency(value), 'Amount']}
                     />
@@ -384,7 +401,10 @@ const PaymentTracker = () => {
                     <tr key={payment._id} className="hover:bg-canvas/70 transition-colors">
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-canvas border border-line" style={{ color: meta.color }}>
+                          <span
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-canvas border border-line"
+                            style={{ color: isDark ? '#72d6ab' : meta.color }}
+                          >
                             <Icon size={15} />
                           </span>
                           <span className="font-heading font-bold text-ink">{payment.paymentType}</span>
@@ -574,18 +594,18 @@ const PaymentTracker = () => {
                     sx={{
                       width: '100%',
                       '& .MuiInputBase-root': {
-                        color: '#141918',
+                        color: isDark ? '#edf2ef' : '#141918',
                         fontFamily: 'Public Sans, sans-serif',
                         fontSize: '14px',
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #b8c5c0',
+                        backgroundColor: isDark ? '#161f1c' : '#ffffff',
+                        border: isDark ? '1px solid #3e544b' : '1px solid #b8c5c0',
                         borderRadius: '8px',
-                        '&:hover': { borderColor: '#0f3d2e' },
-                        '&.Mui-focused': { borderColor: '#0f3d2e' },
+                        '&:hover': { borderColor: isDark ? '#72d6ab' : '#0f3d2e' },
+                        '&.Mui-focused': { borderColor: isDark ? '#72d6ab' : '#0f3d2e' },
                       },
                       '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
                       '& .MuiInputBase-input': { padding: '10px 14px' },
-                      '& .MuiSvgIcon-root': { color: '#60706b' },
+                      '& .MuiSvgIcon-root': { color: isDark ? '#8a9c95' : '#60706b' },
                     }}
                   />
                 </LocalizationProvider>

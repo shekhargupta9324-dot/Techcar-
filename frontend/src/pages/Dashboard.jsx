@@ -16,9 +16,12 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
+import { useTheme } from '../context/ThemeContext';
 
 const Dashboard = () => {
   const { user } = useSelector((state) => state.auth);
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
   const [stats, setStats] = useState({
     cars: 0,
@@ -116,9 +119,9 @@ const Dashboard = () => {
   }, [user?.address, user?.phone]);
 
   const healthData = [
-    { name: 'Valid', value: stats.docHealth.valid, color: '#0f3d2e' },
-    { name: 'Expiring soon', value: stats.docHealth.expiring, color: '#d98a16' },
-    { name: 'Expired', value: stats.docHealth.expired, color: '#b91c1c' },
+    { name: 'Valid', value: stats.docHealth.valid, color: isDark ? '#4ade80' : '#0f3d2e' },
+    { name: 'Expiring soon', value: stats.docHealth.expiring, color: isDark ? '#f5b041' : '#d98a16' },
+    { name: 'Expired', value: stats.docHealth.expired, color: isDark ? '#f87171' : '#b91c1c' },
   ].filter((item) => item.value > 0);
 
   if (loading) {
@@ -217,13 +220,19 @@ const Dashboard = () => {
           <div className="flex flex-col items-center justify-center my-2">
             <div className="relative flex items-center justify-center">
               <svg className="h-32 w-32 -rotate-90" viewBox="0 0 128 128">
-                <circle cx="64" cy="64" r="52" fill="none" stroke="#e3e8e6" strokeWidth="10" />
+                <circle cx="64" cy="64" r="52" fill="none" stroke={isDark ? '#2b3c35' : '#e3e8e6'} strokeWidth="10" />
                 <circle
                   cx="64"
                   cy="64"
                   r="52"
                   fill="none"
-                  stroke={stats.securityScore >= 100 ? '#15803d' : stats.securityScore >= 60 ? '#0f3d2e' : '#b96f00'}
+                  stroke={
+                    stats.securityScore >= 100
+                      ? isDark ? '#4ade80' : '#15803d'
+                      : stats.securityScore >= 60
+                      ? isDark ? '#72d6ab' : '#0f3d2e'
+                      : isDark ? '#f5b041' : '#b96f00'
+                  }
                   strokeWidth="10"
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 52}
@@ -296,13 +305,13 @@ const Dashboard = () => {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#ffffff',
-                    borderColor: '#d7dfdc',
+                    backgroundColor: isDark ? '#161f1c' : '#ffffff',
+                    borderColor: isDark ? '#2b3c35' : '#d7dfdc',
                     borderRadius: '8px',
-                    color: '#141918',
+                    color: isDark ? '#edf2ef' : '#141918',
                     fontSize: '13px',
                   }}
-                  itemStyle={{ color: '#141918' }}
+                  itemStyle={{ color: isDark ? '#edf2ef' : '#141918' }}
                 />
                 <Legend
                   verticalAlign="bottom"

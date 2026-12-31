@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import { registerUser } from '../store/authSlice';
 import { toast } from 'react-toastify';
 import { User, Mail, Lock, Phone, MapPin, Eye, EyeOff, Loader2, AlertCircle, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
 
 const getPasswordStrength = (p) => {
   if (!p) return { level: 0, label: '', barClass: '', textClass: '' };
@@ -127,9 +128,12 @@ const Register = () => {
 
       <div className="lg:col-span-7 flex flex-col justify-center px-6 py-10 sm:px-12">
         <div className="w-full max-w-lg mx-auto">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-ink mb-6">
-            <ArrowLeft size={14} /> Back to home
-          </Link>
+          <div className="flex items-center justify-between mb-6">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-ink">
+              <ArrowLeft size={14} /> Back to home
+            </Link>
+            <ThemeToggle compact />
+          </div>
 
           <h1 className="font-heading text-3xl font-bold text-ink">Create account</h1>
           <p className="mt-1.5 text-sm text-ink-secondary">Set up your Techcar profile in under a minute.</p>

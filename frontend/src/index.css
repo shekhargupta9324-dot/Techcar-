@@ -4,17 +4,75 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --canvas: 242 244 243;
+  --paper: 255 255 255;
+  --paper-muted: 233 238 236;
+  --line: 215 223 220;
+  --line-strong: 184 197 192;
+  --ink: 20 25 24;
+  --ink-secondary: 69 82 78;
+  --ink-muted: 96 112 107;
+  --racing: 15 61 46;
+  --racing-hover: 22 82 62;
+  --racing-deep: 10 41 31;
+  --racing-soft: 227 238 233;
+  --racing-ink: #0f3d2e;
+  --amber-signal: 185 111 0;
+  --amber-soft: 254 243 220;
+  --danger: 185 28 28;
+  --danger-soft: 254 226 226;
+  --ok: 21 128 61;
+  --ok-soft: 220 252 231;
+  --shadow-sheet: 0 1px 2px rgba(20, 25, 24, 0.04), 0 8px 24px -12px rgba(15, 61, 46, 0.12);
+  --shadow-lift: 0 12px 32px -12px rgba(15, 61, 46, 0.18);
+  --scrollbar-track: #e9eeec;
+  --scrollbar-thumb: #b8c5c0;
+  --scrollbar-thumb-hover: #92a49d;
+}
+
+[data-theme="dark"] {
+  --canvas: 14 20 18;
+  --paper: 22 31 28;
+  --paper-muted: 30 43 38;
+  --line: 43 60 53;
+  --line-strong: 62 84 75;
+  --ink: 237 242 239;
+  --ink-secondary: 179 194 188;
+  --ink-muted: 138 156 149;
+  --racing: 24 92 69;
+  --racing-hover: 31 112 85;
+  --racing-deep: 11 26 21;
+  --racing-soft: 22 50 40;
+  --racing-ink: #72d6ab;
+  --amber-signal: 245 176 65;
+  --amber-soft: 59 42 15;
+  --danger: 248 113 113;
+  --danger-soft: 66 26 26;
+  --ok: 74 222 128;
+  --ok-soft: 20 56 36;
+  --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+  --scrollbar-track: #101815;
+  --scrollbar-thumb: #31443c;
+  --scrollbar-thumb-hover: #425b51;
+}
+
 @layer base {
   html {
-    background-color: #f2f4f3;
-    color: #141918;
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--ink));
     scroll-behavior: smooth;
     color-scheme: light;
   }
 
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-canvas text-ink font-body antialiased;
-    caret-color: #0f3d2e;
+    @apply bg-canvas text-ink font-body antialiased transition-colors duration-200;
+    caret-color: var(--racing-ink);
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -23,14 +81,30 @@
   }
 
   ::selection {
-    background-color: #0f3d2e;
+    background-color: rgb(var(--racing));
     color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #0f3d2e;
+    outline: 2px solid var(--racing-ink);
     outline-offset: 2px;
   }
+
+  select option {
+    background-color: rgb(var(--paper));
+    color: rgb(var(--ink));
+  }
+}
+
+/* Keep racing-green text/icons legible against dark slate-pine surfaces */
+[data-theme="dark"] .text-racing {
+  color: var(--racing-ink);
+}
+[data-theme="dark"] .hover\:text-racing:hover {
+  color: var(--racing-ink);
+}
+[data-theme="dark"] .group:hover .group-hover\:text-racing {
+  color: var(--racing-ink);
 }
 
 @layer components {
@@ -42,25 +116,20 @@
     @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-paper px-5 py-2.5 font-heading text-sm font-semibold text-ink transition-all duration-150 hover:bg-paper-muted hover:border-racing/40 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
-  .btn-on-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-2.5 font-heading text-sm font-semibold text-racing transition-all duration-150 hover:bg-racing-soft active:scale-[0.98];
-  }
-
   .sheet {
     @apply rounded-xl border border-line bg-paper shadow-sheet transition-colors duration-150;
   }
 
-  /* Alias retained across workspace modules for a single consistent card language */
   .glass-card {
     @apply rounded-xl border border-line bg-paper shadow-sheet transition-colors duration-150;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/75 outline-none transition-colors duration-150 focus:border-racing focus:ring-2 focus:ring-racing/15 disabled:bg-paper-muted disabled:text-ink-muted;
+    @apply w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/75 outline-none transition-colors duration-150 focus:border-racing focus:ring-2 focus:ring-racing/20 disabled:bg-paper-muted disabled:text-ink-muted;
   }
 
   .input-glow {
-    @apply w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/75 outline-none transition-colors duration-150 focus:border-racing focus:ring-2 focus:ring-racing/15 disabled:bg-paper-muted disabled:text-ink-muted;
+    @apply w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/75 outline-none transition-colors duration-150 focus:border-racing focus:ring-2 focus:ring-racing/20 disabled:bg-paper-muted disabled:text-ink-muted;
   }
 
   .field-label {
@@ -85,14 +154,14 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #e9eeec;
+  background: var(--scrollbar-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #b8c5c0;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #92a49d;
+  background: var(--scrollbar-thumb-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import ThemeToggle from './ThemeToggle';
 
 const BrandMark = ({ light = false }) => (
   <span className="inline-flex items-center gap-2.5 shrink-0">
@@ -76,24 +77,27 @@ const NAV_GROUPS = [
 const sidebarLinkClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
     isActive
-      ? 'bg-white text-racing font-semibold'
+      ? 'bg-white text-[#0f3d2e] font-semibold'
       : 'text-white/75 hover:bg-white/10 hover:text-white'
   }`;
 
 const SidebarContent = ({ user, initials, onClose, onLogout }) => (
-  <div className="flex h-full flex-col bg-racing text-white">
+  <div className="flex h-full flex-col bg-racing-deep text-white">
     <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
       <Link to="/" onClick={onClose}>
         <BrandMark light />
       </Link>
-      <button
-        type="button"
-        aria-label="Close navigation menu"
-        onClick={onClose}
-        className="lg:hidden rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
-      >
-        <X size={20} />
-      </button>
+      <div className="flex items-center gap-1.5">
+        <ThemeToggle variant="sidebar" compact />
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={onClose}
+          className="lg:hidden rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+        >
+          <X size={20} />
+        </button>
+      </div>
     </div>
 
     <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
@@ -188,15 +192,18 @@ const Navbar = ({ useSidebar = false }) => {
           <Link to="/dashboard">
             <BrandMark />
           </Link>
-          <button
-            type="button"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-paper text-ink"
-          >
-            {menuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-paper text-ink"
+            >
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </header>
 
         {/* Mobile drawer overlay */}
@@ -239,6 +246,7 @@ const Navbar = ({ useSidebar = false }) => {
             Matcher
           </a>
           <div className="h-4 w-px bg-line-strong" />
+          <ThemeToggle compact />
           {user ? (
             <Link to="/dashboard" className="btn-primary py-2 px-4 text-sm">
               Open garage
@@ -255,15 +263,18 @@ const Navbar = ({ useSidebar = false }) => {
           )}
         </div>
 
-        <button
-          type="button"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
-          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-paper text-ink"
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        <div className="md:hidden flex items-center gap-2">
+          <ThemeToggle compact />
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-paper text-ink"
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </nav>
 
       {menuOpen && (

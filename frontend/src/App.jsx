@@ -7,6 +7,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import { useTheme } from './context/ThemeContext';
 
 import Landing from './pages/Landing';
 import Login from './pages/Login';
@@ -28,6 +29,7 @@ function App() {
   const dispatch = useDispatch();
   const location = useLocation();
   const { user } = useSelector((state) => state.auth);
+  const { theme } = useTheme();
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -43,7 +45,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink font-body">
-      <ToastContainer position="bottom-right" hideProgressBar theme="light" autoClose={2500} />
+      <ToastContainer position="bottom-right" hideProgressBar theme={theme} autoClose={2500} />
       <Navbar useSidebar={useSidebar} />
       <main className={useSidebar ? 'lg:pl-64 pt-14 lg:pt-0 min-h-screen' : isPublic && location.pathname !== '/' ? 'min-h-screen' : 'pt-16 min-h-screen'}>
         <Routes>
