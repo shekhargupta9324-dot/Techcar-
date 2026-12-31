@@ -1,0 +1,157 @@
+import { useState } from 'react';
+import api from '../api';
+import { MapPin, Search, Navigation, Loader2, Star } from 'lucide-react';
+import { toast } from 'react-toastify';
+
+const LocationFinder = () => {
+  const [params, setParams] = useState({ type: 'RTO', pincode: '' });
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    if (!params.pincode.trim()) {
+      toast.info('Enter a pincode or area to search.');
+      return;
+    }
+    setLoading(true);
+    setHasSearched(true);
+    try {
+      const res = await api.get(`/location?type=${encodeURIComponent(params.type)}&pincode=${encodeURIComponent(params.pincode.trim())}`);
+      setResults(res.data.data || []);
+    } catch (err) {
+      console.error(err);
+      toast.error('Error finding nearby locations.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="page-container">
+      <div className="page-header">
+        <div>
+          <h1 className="text-3xl font-heading font-bold text-ink">Service Locator</h1>
+          <p className="mt-1 text-sm text-secondary">
+            Find nearby RTO offices, PUC centers, authorized garages, and car washes.
+          </p>
+        </div>
+      </div>
+
+      <form
+        onSubmit={handleSearch}
+        className="glass-card p-5 sm:p-6 mb-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+      >
+        <div className="md:col-span-4">
+          <label htmlFor="loc-type" className="field-label">Service type</label>
+          <select
+            id="loc-type"
+            className="input-field"
+            value={params.type}
+            onChange={(e) => setParams({ ...params, type: e.target.value })}
+          >
+            <option value="RTO">RTO Office</option>
+            <option value="PUC Center">PUC Center</option>
+            <option value="Car Service Center">Service Center</option>
+            <option value="Car Wash">Car Wash</option>
+          </select>
+        </div>
+
+        <div className="md:col-span-5">
+          <label htmlFor="loc-pincode" className="field-label">Pincode or area</label>
+          <input
+            id="loc-pincode"
+            type="text"
+            className="input-field"
+            placeholder="e.g. 400058 or Andheri"
+            value={params.pincode}
+            onChange={(e) => setParams({ ...params, pincode: e.target.value })}
+          />
+        </div>
+
+        <div className="md:col-span-3">
+          <button type="submit" disabled={loading} className="btn-primary w-full py-2.5">
+            {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+            {loading ? 'Searching...' : 'Locate'}
+          </button>
+        </div>
+      </form>
+
+      {results.length === 0 && !loading && hasSearched && (
+        <div className="glass-card p-12 text-center border-dashed flex flex-col items-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-muted">
+            <MapPin size={22} />
+          </div>
+          <h2 className="font-heading text-lg font-semibold text-ink">
+            No exact matches via OpenStreetMap
+          </h2>
+          <p className="mt-1.5 mb-6 max-w-md text-sm text-secondary leading-relaxed">
+            OpenStreetMap may not index every &ldquo;{params.type}&rdquo; near &ldquo;{params.pincode}&rdquo;. Try opening the same search on Google Maps.
+          </p>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${params.type} near ${params.pincode}`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary"
+          >
+            <Search size={16} />
+            Search on Google Maps
+          </a>
+        </div>
+      )}
+
+      {results.length === 0 && !loading && !hasSearched && (
+        <div className="glass-card p-12 text-center border-dashed flex flex-col items-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-muted">
+            <MapPin size={22} />
+          </div>
+          <p className="text-sm text-secondary">
+            Enter a pincode or neighborhood above to list nearby service hubs.
+          </p>
+        </div>
+      )}
+
+      {results.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {results.map((loc, idx) => (
+            <div
+              key={`${loc.name}-${idx}`}
+              className="glass-card p-6 flex flex-col justify-between gap-5 hover:border-outline-variant/35"
+            >
+              <div>
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+                    <MapPin size={17} />
+                  </div>
+                  <div>
+                    <h2 className="font-heading text-base font-semibold text-ink">{loc.name}</h2>
+                    <p className="mt-1 text-sm text-secondary leading-relaxed">{loc.address}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-outline-variant/15 pt-4">
+                <span className="inline-flex items-center gap-1 rounded-md border border-outline-variant/20 bg-surface-container-low px-2.5 py-1 text-xs font-medium text-ink tabular-nums">
+                  <Star size={12} className="fill-amber-400 text-amber-400" />
+                  {loc.rating || 'N/A'} ({loc.user_ratings_total || 0})
+                </span>
+                <a
+                  href={loc.maps_link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary py-1.5 px-3 text-xs"
+                >
+                  <Navigation size={13} />
+                  Navigate
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default LocationFinder;

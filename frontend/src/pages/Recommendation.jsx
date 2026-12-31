@@ -1,0 +1,326 @@
+import { useState } from 'react';
+import { toast } from 'react-toastify';
+import {
+  Loader2,
+  IndianRupee,
+  Gauge,
+  Info,
+  Fuel,
+  Car,
+  Target,
+  Users,
+  Briefcase,
+  Building2,
+  Zap,
+  Mountain,
+  Crown,
+  Droplets,
+  Wind,
+  BatteryCharging,
+  Leaf,
+  Star,
+} from 'lucide-react';
+
+const PURPOSES = [
+  { value: 'Family', icon: Users, desc: 'Spacious & safe' },
+  { value: 'Commute', icon: Briefcase, desc: 'Daily driver' },
+  { value: 'City', icon: Building2, desc: 'Urban agile' },
+  { value: 'Performance', icon: Zap, desc: 'Speed & grip' },
+  { value: 'Offroad', icon: Mountain, desc: 'Rough terrain' },
+  { value: 'Luxury', icon: Crown, desc: 'Cabin comfort' },
+];
+
+const FUEL_TYPES = [
+  { value: 'Petrol', icon: Fuel },
+  { value: 'Diesel', icon: Droplets },
+  { value: 'CNG', icon: Wind },
+  { value: 'Hybrid', icon: Leaf },
+  { value: 'Electric', icon: BatteryCharging },
+];
+
+const BUDGET_LEVELS = ['Low', 'Medium', 'High'];
+
+const Recommendation = () => {
+  const [formData, setFormData] = useState({
+    purpose: 'Family',
+    budget_range: 'Medium',
+    fuel_type: 'Petrol',
+    seatingCapacity: 5,
+  });
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const budgetIndex = Math.max(0, BUDGET_LEVELS.indexOf(formData.budget_range));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setResults([]);
+    try {
+      const aiUrl = import.meta.env.VITE_AI_URL || 'https://ai-wa7z.onrender.com';
+      const res = await fetch(`${aiUrl}/api/recommend`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (data.recommendations) {
+        setResults(data.recommendations);
+      } else {
+        toast.info('No matching recommendations returned.');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('Could not reach the AI recommendation service.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="page-container">
+      <div className="page-header">
+        <div>
+          <h1 className="text-3xl font-heading font-bold text-ink">AI Car Match</h1>
+          <p className="mt-1 text-sm text-secondary">
+            Rank vehicle recommendations by purpose, budget tier, fuel type, and seating capacity.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="glass-card p-6 lg:col-span-5">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <p className="field-label flex items-center gap-1.5 mb-2.5">
+                <Target size={13} className="text-primary" /> Purpose
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {PURPOSES.map((p) => {
+                  const active = formData.purpose === p.value;
+                  const PurposeIcon = p.icon;
+                  return (
+                    <button
+                      type="button"
+                      key={p.value}
+                      aria-pressed={active}
+                      onClick={() => setFormData({ ...formData, purpose: p.value })}
+                      className={`rounded-xl border p-3 text-left transition-colors ${
+                        active
+                          ? 'border-primary bg-primary/15 text-ink'
+                          : 'border-outline-variant/15 bg-surface-container-low text-secondary hover:border-outline-variant/35 hover:text-ink'
+                      }`}
+                    >
+                      <PurposeIcon size={17} className={active ? 'text-primary' : 'text-muted'} />
+                      <p className="mt-2 font-heading text-xs font-semibold">{p.value}</p>
+                      <p className="text-[11px] text-muted">{p.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label htmlFor="rec-budget" className="field-label flex items-center gap-1.5 m-0">
+                  <IndianRupee size={13} className="text-primary" /> Budget tier
+                </label>
+                <span className="font-heading text-sm font-semibold text-primary">
+                  {formData.budget_range}
+                </span>
+              </div>
+              <input
+                id="rec-budget"
+                type="range"
+                min="0"
+                max="2"
+                step="1"
+                value={budgetIndex}
+                onChange={(e) => setFormData({ ...formData, budget_range: BUDGET_LEVELS[Number(e.target.value)] })}
+                className="w-full accent-[#60b6f5] cursor-pointer"
+              />
+              <div className="mt-1.5 flex justify-between text-xs text-muted">
+                {BUDGET_LEVELS.map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, budget_range: level })}
+                    className={`transition-colors ${
+                      formData.budget_range === level ? 'text-primary font-semibold' : 'hover:text-ink'
+                    }`}
+                  >
+                    {level}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="field-label flex items-center gap-1.5 mb-2.5">
+                <Fuel size={13} className="text-primary" /> Fuel type
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {FUEL_TYPES.map((f) => {
+                  const active = formData.fuel_type === f.value;
+                  const FuelIcon = f.icon;
+                  return (
+                    <button
+                      type="button"
+                      key={f.value}
+                      aria-pressed={active}
+                      onClick={() => setFormData({ ...formData, fuel_type: f.value })}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? 'border-primary bg-primary/15 text-primary'
+                          : 'border-outline-variant/15 bg-surface-container-low text-secondary hover:border-outline-variant/35 hover:text-ink'
+                      }`}
+                    >
+                      <FuelIcon size={13} />
+                      {f.value}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="field-label flex items-center gap-1.5 mb-2.5">
+                <Car size={13} className="text-primary" /> Seating capacity
+              </p>
+              <div className="inline-flex items-center rounded-lg border border-outline-variant/20 bg-surface-container-low overflow-hidden">
+                <button
+                  type="button"
+                  aria-label="Decrease seating capacity"
+                  onClick={() => setFormData({ ...formData, seatingCapacity: Math.max(2, formData.seatingCapacity - 1) })}
+                  className="h-10 w-10 text-lg text-secondary hover:bg-surface-container-high hover:text-ink transition-colors"
+                >
+                  −
+                </button>
+                <span className="min-w-[84px] text-center border-x border-outline-variant/15 font-heading text-sm font-semibold text-ink tabular-nums">
+                  {formData.seatingCapacity} seats
+                </span>
+                <button
+                  type="button"
+                  aria-label="Increase seating capacity"
+                  onClick={() => setFormData({ ...formData, seatingCapacity: Math.min(9, formData.seatingCapacity + 1) })}
+                  className="h-10 w-10 text-lg text-secondary hover:bg-surface-container-high hover:text-ink transition-colors"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading} className="btn-primary w-full py-3">
+              {loading ? <Loader2 size={16} className="animate-spin" /> : <Gauge size={16} />}
+              {loading ? 'Analyzing dataset...' : 'Generate matches'}
+            </button>
+          </form>
+        </div>
+
+        <div className="lg:col-span-7 space-y-4">
+          <h2 className="font-heading text-lg font-semibold text-ink">Recommended matches</h2>
+
+          {results.length === 0 && !loading && (
+            <div className="glass-card p-12 text-center border-dashed flex flex-col items-center">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-muted">
+                <Car size={22} />
+              </div>
+              <p className="font-heading text-base font-semibold text-ink">Ready to match</p>
+              <p className="mt-1 text-sm text-secondary max-w-sm">
+                Pick your preferences on the left and run the recommender to compare top car fits.
+              </p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="space-y-4">
+              {[1, 2].map((i) => (
+                <div key={i} className="h-44 rounded-xl bg-surface-container animate-pulse" />
+              ))}
+            </div>
+          )}
+
+          {results.map((car, index) => {
+            const score = Math.round(car.confidence_score || 0);
+            const circumference = 2 * Math.PI * 26;
+            const offset = circumference * (1 - score / 100);
+            const rankLabel = index === 0 ? 'Best match' : index === 1 ? 'Runner up' : `Alternative #${index + 1}`;
+            const rating = typeof car.rating === 'number' ? car.rating : parseFloat(car.rating) || 4.0;
+            const ringColor = index === 0 ? '#60b6f5' : index === 1 ? '#34d399' : '#f59e0b';
+
+            return (
+              <div key={`${car.brand}-${car.model}-${index}`} className="glass-card overflow-hidden">
+                <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+                  <div>
+                    <span className="inline-block rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium text-primary mb-2">
+                      {rankLabel}
+                    </span>
+                    <h3 className="font-heading text-2xl font-bold text-ink">
+                      {car.brand} {car.model}
+                    </h3>
+                  </div>
+
+                  <div className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center">
+                    <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
+                      <circle cx="32" cy="32" r="26" fill="none" stroke="#25324d" strokeWidth="5" />
+                      <circle
+                        cx="32"
+                        cy="32"
+                        r="26"
+                        fill="none"
+                        stroke={ringColor}
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={offset}
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="font-heading text-sm font-bold text-ink tabular-nums">{score}%</span>
+                      <span className="text-[10px] text-muted">match</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-outline-variant/15 bg-surface-container-low/60 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant/15">
+                  <div className="p-3.5 sm:px-5">
+                    <p className="text-[11px] text-muted">Price</p>
+                    <p className="mt-0.5 font-heading text-sm font-semibold text-ink tabular-nums">
+                      ₹{(car.price_inr / 100000).toFixed(2)} L
+                    </p>
+                  </div>
+                  <div className="p-3.5 sm:px-5">
+                    <p className="text-[11px] text-muted">Rating</p>
+                    <p className="mt-0.5 font-heading text-sm font-semibold text-ink flex items-center gap-1 tabular-nums">
+                      <Star size={13} className="fill-amber-400 text-amber-400" />
+                      {rating.toFixed(1)} / 5
+                    </p>
+                  </div>
+                  <div className="p-3.5 sm:px-5">
+                    <p className="text-[11px] text-muted">Fuel</p>
+                    <p className="mt-0.5 font-heading text-sm font-semibold text-ink">
+                      {car.fuel_type || formData.fuel_type}
+                    </p>
+                  </div>
+                  <div className="p-3.5 sm:px-5">
+                    <p className="text-[11px] text-muted">Segment</p>
+                    <p className="mt-0.5 font-heading text-sm font-semibold text-ink">
+                      {car.segment || formData.purpose}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 sm:px-6 flex items-start gap-2.5 text-sm text-secondary leading-relaxed">
+                  <Info size={16} className="mt-0.5 shrink-0 text-primary" />
+                  <p>{car.reasoning}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Recommendation;
