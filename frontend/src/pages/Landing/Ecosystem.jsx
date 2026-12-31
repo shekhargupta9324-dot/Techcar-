@@ -1,82 +1,92 @@
 import { Link } from 'react-router-dom';
-import { Car, FileText, Bell, MapPin, MessageSquare, Wallet, Users } from 'lucide-react';
+import { FileText, Bell, Car, MapPin, MessageSquare, Wallet, Users, ArrowUpRight } from 'lucide-react';
 
-const FEATURES = [
+const CAPABILITIES = [
   {
     icon: FileText,
     title: 'Document Vault & OCR',
-    description: 'Store RC, insurance, PUC, and service records with automatic detail extraction from uploaded files.',
+    description: 'Store RC, insurance, PUC, license, and receipts per car with automatic detail extraction on upload.',
+    to: '/documents',
   },
   {
     icon: Bell,
     title: 'Expiry Reminders',
-    description: 'Scheduled alerts before insurance, pollution certificates, or custom compliance deadlines run out.',
+    description: 'Schedule manual or expiry-linked alerts so insurance policies and pollution checks never lapse quietly.',
+    to: '/dashboard',
+  },
+  {
+    icon: Wallet,
+    title: 'Expense Ledger',
+    description: 'Record service invoices, challans, insurance renewals, and road tax with monthly category charts.',
+    to: '/payments',
   },
   {
     icon: Car,
-    title: 'Car Recommendation',
-    description: 'Scikit-learn matcher that narrows options by purpose, budget tier, fuel type, and seating.',
+    title: 'Car Matcher',
+    description: 'Scikit-learn recommendation engine that narrows options by purpose, budget tier, fuel, and seating.',
+    to: '/recommend',
   },
   {
     icon: MapPin,
     title: 'RTO & Service Locator',
-    description: 'Search nearby RTO offices, PUC centers, service hubs, and car washes by pincode or area.',
+    description: 'Look up nearby RTO offices, PUC centers, authorized workshops, and car washes by pincode or area.',
+    to: '/location',
   },
   {
     icon: MessageSquare,
-    title: 'AI Assistant',
-    description: 'Ask automotive, compliance, and platform questions in a dedicated conversation thread.',
+    title: 'Garage Assistant',
+    description: 'Ask automotive, compliance, and maintenance questions in one saved conversation thread.',
+    to: '/chatbot',
   },
   {
-    icon: Wallet,
-    title: 'Expense Tracker',
-    description: 'Log service bills, challans, insurance renewals, and road tax with monthly category charts.',
+    icon: Users,
+    title: 'Owner Forum',
+    description: 'Trade troubleshooting notes, claim experiences, and renewal steps with real-time thread replies.',
+    to: '/forum',
   },
 ];
 
 const Ecosystem = () => {
   return (
-    <section id="features" className="bg-surface py-20 lg:py-24 border-b border-outline-variant/10">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-            Built for daily vehicle ownership
+    <section id="features" className="bg-paper py-20 lg:py-24 border-b border-line">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="lg:col-span-4 lg:sticky lg:top-24 h-fit">
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
+            Seven tools, one binder.
           </h2>
-          <p className="mt-3 text-base text-secondary leading-relaxed">
-            Seven focused tools wired to one account, from compliance paperwork to community troubleshooting.
+          <p className="mt-3 text-base leading-relaxed text-ink-secondary">
+            Everything needed to own, insure, maintain, and replace a vehicle—organized like a workshop manual instead of scattered spreadsheets.
           </p>
+          <Link to="/register" className="btn-primary mt-7">
+            Create workspace
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 border-t border-outline-variant/15 pt-10">
-          {FEATURES.map((feature) => {
-            const FeatureIcon = feature.icon;
+        <div className="lg:col-span-8 divide-y divide-line border-y border-line">
+          {CAPABILITIES.map((item) => {
+            const ItemIcon = item.icon;
             return (
-              <div key={feature.title} className="group flex flex-col gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant/20 bg-surface-container text-primary transition-colors group-hover:border-primary/40 group-hover:bg-primary/10">
-                  <FeatureIcon size={18} />
+              <Link
+                key={item.title}
+                to={item.to}
+                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-6 px-2 transition-colors hover:bg-canvas/70"
+              >
+                <div className="flex items-start gap-4 max-w-xl">
+                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-racing transition-colors group-hover:bg-racing group-hover:text-white group-hover:border-racing">
+                    <ItemIcon size={18} />
+                  </span>
+                  <div>
+                    <h3 className="font-heading text-lg font-bold text-ink">{item.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-secondary">{item.description}</p>
+                  </div>
                 </div>
-                <h3 className="font-heading text-lg font-semibold text-ink">{feature.title}</h3>
-                <p className="text-sm leading-relaxed text-secondary">{feature.description}</p>
-              </div>
+                <ArrowUpRight
+                  size={18}
+                  className="hidden sm:block shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-racing"
+                />
+              </Link>
             );
           })}
-        </div>
-
-        <div className="mt-12 rounded-xl border border-outline-variant/15 bg-surface-container-low px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-              <Users size={18} />
-            </div>
-            <div>
-              <h3 className="font-heading text-base font-semibold text-ink">Community Forum</h3>
-              <p className="text-sm text-secondary">
-                Ask owners about maintenance issues, insurance claims, and renewals with real-time replies.
-              </p>
-            </div>
-          </div>
-          <Link to="/forum" className="btn-secondary shrink-0">
-            Browse forum
-          </Link>
         </div>
       </div>
     </section>

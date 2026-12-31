@@ -34,17 +34,17 @@ import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
 
 const TYPE_META = {
-  Service: { icon: Receipt, color: '#60b6f5' },
-  Challan: { icon: AlertTriangle, color: '#f59e0b' },
-  Insurance: { icon: ShieldCheck, color: '#34d399' },
-  RoadTax: { icon: CreditCard, color: '#93c5fd' },
-  Other: { icon: IndianRupee, color: '#94a3b8' },
+  Service: { icon: Receipt, color: '#0f3d2e' },
+  Challan: { icon: AlertTriangle, color: '#b96f00' },
+  Insurance: { icon: ShieldCheck, color: '#15803d' },
+  RoadTax: { icon: CreditCard, color: '#2b6cb0' },
+  Other: { icon: IndianRupee, color: '#60706b' },
 };
 
 const STATUS_STYLE = {
-  completed: 'border-emerald-400/25 bg-emerald-500/10 text-emerald-300',
-  pending: 'border-amber-400/25 bg-amber-500/10 text-amber-300',
-  failed: 'border-red-400/25 bg-red-500/10 text-red-300',
+  completed: 'bg-ok-soft text-ok',
+  pending: 'bg-amber-soft text-amber-signal',
+  failed: 'bg-danger-soft text-danger',
 };
 
 const TYPES = ['Service', 'Challan', 'Insurance', 'RoadTax', 'Other'];
@@ -169,13 +169,13 @@ const PaymentTracker = () => {
   if (loading) {
     return (
       <div className="page-container space-y-6">
-        <div className="h-14 w-64 rounded-xl bg-surface-container animate-pulse" />
+        <div className="h-14 w-64 rounded-xl bg-paper-muted animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 rounded-xl bg-surface-container animate-pulse" />
+            <div key={i} className="h-24 rounded-xl bg-paper border border-line animate-pulse" />
           ))}
         </div>
-        <div className="h-72 rounded-xl bg-surface-container animate-pulse" />
+        <div className="h-72 rounded-xl bg-paper border border-line animate-pulse" />
       </div>
     );
   }
@@ -184,8 +184,8 @@ const PaymentTracker = () => {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-ink">Payment Tracker</h1>
-          <p className="mt-1 text-sm text-secondary">
+          <h1 className="text-3xl font-heading font-extrabold text-ink">Expense Ledger</h1>
+          <p className="mt-1 text-sm text-ink-secondary">
             Log service bills, insurance renewals, challans, and road tax across your fleet.
           </p>
         </div>
@@ -195,7 +195,7 @@ const PaymentTracker = () => {
       </div>
 
       {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
           {[
             { label: 'Total spent', value: formatCurrency(stats.totalSpent), icon: TrendingUp },
             { label: 'This month', value: formatCurrency(stats.monthlySpent), icon: Calendar },
@@ -204,12 +204,12 @@ const PaymentTracker = () => {
           ].map((item) => {
             const StatIcon = item.icon;
             return (
-              <div key={item.label} className="glass-card p-5 flex items-start justify-between">
+              <div key={item.label} className="sheet p-5 flex items-start justify-between">
                 <div>
-                  <p className="text-xs font-medium text-muted">{item.label}</p>
-                  <p className="mt-1.5 font-heading text-2xl font-bold text-ink tabular-nums">{item.value}</p>
+                  <p className="text-xs font-medium text-ink-muted">{item.label}</p>
+                  <p className="mt-1.5 font-heading text-2xl font-extrabold text-ink tabular-nums">{item.value}</p>
                 </div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-variant/20 bg-surface-container-low text-primary">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-racing-soft text-racing">
                   <StatIcon size={17} />
                 </div>
               </div>
@@ -219,32 +219,31 @@ const PaymentTracker = () => {
       )}
 
       {stats && stats.count > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
-          <div className="glass-card p-6 min-w-0">
-            <h2 className="font-heading text-base font-semibold text-ink mb-4 flex items-center gap-2">
-              <TrendingUp size={16} className="text-primary" />
-              Spending by category
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-7">
+          <div className="sheet p-6 min-w-0">
+            <h2 className="font-heading text-base font-bold text-ink mb-4 flex items-center gap-2">
+              <TrendingUp size={16} className="text-racing" /> Spending by category
             </h2>
             <div className="w-full min-w-0 h-[220px]">
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={barData} barSize={32} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#a3b3c9', fontSize: 12 }} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#45524e', fontSize: 12 }} />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: '#7c8fa8', fontSize: 11 }}
+                    tick={{ fill: '#60706b', fontSize: 11 }}
                     tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`}
                   />
                   <Tooltip
                     contentStyle={{
-                      background: '#101724',
-                      border: '1px solid rgba(148,179,219,0.2)',
+                      background: '#ffffff',
+                      border: '1px solid #d7dfdc',
                       borderRadius: 8,
                       fontSize: 13,
-                      color: '#f1f5f9',
+                      color: '#141918',
                     }}
                     formatter={(value) => [formatCurrency(value), 'Amount']}
-                    cursor={{ fill: 'rgba(148,179,219,0.06)' }}
+                    cursor={{ fill: 'rgba(15,61,46,0.06)' }}
                   />
                   <Bar dataKey="amount" radius={[6, 6, 0, 0]} isAnimationActive={false}>
                     {barData.map((entry) => (
@@ -256,10 +255,9 @@ const PaymentTracker = () => {
             </div>
           </div>
 
-          <div className="glass-card p-6 min-w-0">
-            <h2 className="font-heading text-base font-semibold text-ink mb-4 flex items-center gap-2">
-              <CreditCard size={16} className="text-primary" />
-              Distribution
+          <div className="sheet p-6 min-w-0">
+            <h2 className="font-heading text-base font-bold text-ink mb-4 flex items-center gap-2">
+              <CreditCard size={16} className="text-racing" /> Distribution
             </h2>
             <div className="flex flex-col sm:flex-row items-center gap-6 min-h-[220px]">
               <div className="w-full sm:w-1/2 min-w-0 h-[200px]">
@@ -272,11 +270,11 @@ const PaymentTracker = () => {
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        background: '#101724',
-                        border: '1px solid rgba(148,179,219,0.2)',
+                        background: '#ffffff',
+                        border: '1px solid #d7dfdc',
                         borderRadius: 8,
                         fontSize: 13,
-                        color: '#f1f5f9',
+                        color: '#141918',
                       }}
                       formatter={(value) => [formatCurrency(value), 'Amount']}
                     />
@@ -287,8 +285,8 @@ const PaymentTracker = () => {
                 {pieData.map((d) => (
                   <div key={d.name} className="flex items-center gap-2.5 text-sm">
                     <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: d.color }} />
-                    <span className="text-secondary flex-1">{d.name}</span>
-                    <span className="font-heading font-semibold text-ink tabular-nums">{formatCurrency(d.value)}</span>
+                    <span className="text-ink-secondary flex-1">{d.name}</span>
+                    <span className="font-heading font-bold text-ink tabular-nums">{formatCurrency(d.value)}</span>
                   </div>
                 ))}
               </div>
@@ -298,9 +296,9 @@ const PaymentTracker = () => {
       )}
 
       {/* Search + filter */}
-      <div className="flex flex-col md:flex-row gap-3 mb-5">
+      <div className="flex flex-col md:flex-row gap-3 mb-4">
         <div className="relative flex-1 max-w-sm">
-          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
           <input
             type="text"
             aria-label="Search payments"
@@ -316,10 +314,10 @@ const PaymentTracker = () => {
             type="button"
             aria-pressed={!filterType}
             onClick={() => setFilterType('')}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
               !filterType
-                ? 'border-primary bg-primary/15 text-primary'
-                : 'border-outline-variant/20 bg-surface-container-low text-secondary hover:text-ink'
+                ? 'border-racing bg-racing text-white'
+                : 'border-line bg-paper text-ink-secondary hover:text-ink'
             }`}
           >
             All
@@ -333,10 +331,10 @@ const PaymentTracker = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilterType(active ? '' : t)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-primary bg-primary/15 text-primary'
-                    : 'border-outline-variant/20 bg-surface-container-low text-secondary hover:text-ink'
+                    ? 'border-racing bg-racing text-white'
+                    : 'border-line bg-paper text-ink-secondary hover:text-ink'
                 }`}
               >
                 <Icon size={13} />
@@ -347,13 +345,12 @@ const PaymentTracker = () => {
         </div>
       </div>
 
-      {/* Responsive table */}
-      <p className="mb-2 text-xs text-muted sm:hidden">Swipe horizontally to view all columns.</p>
-      <div className="glass-card overflow-hidden">
+      <p className="mb-2 text-xs text-ink-muted sm:hidden">Swipe horizontally to view all columns.</p>
+      <div className="sheet overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-outline-variant/15 bg-surface-container-low text-xs font-medium text-muted">
+              <tr className="border-b border-line bg-paper-muted/60 text-xs font-semibold text-ink-muted">
                 <th className="py-3.5 px-5">Type</th>
                 <th className="py-3.5 px-5">Vehicle</th>
                 <th className="py-3.5 px-5">Amount</th>
@@ -363,16 +360,16 @@ const PaymentTracker = () => {
                 <th className="py-3.5 px-5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline-variant/10 text-sm">
+            <tbody className="divide-y divide-line text-sm">
               {filteredPayments.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-14 text-center">
-                    <IndianRupee size={24} className="mx-auto text-muted mb-2" />
-                    <p className="text-secondary text-sm mb-3">No payment records match your filter.</p>
+                    <IndianRupee size={24} className="mx-auto text-ink-muted mb-2" />
+                    <p className="text-ink-secondary text-sm mb-3">No payment records match your filter.</p>
                     <button
                       type="button"
                       onClick={() => setShowForm(true)}
-                      className="text-sm font-medium text-primary hover:underline underline-offset-4"
+                      className="text-sm font-semibold text-racing hover:underline underline-offset-4"
                     >
                       Add your first payment
                     </button>
@@ -384,45 +381,45 @@ const PaymentTracker = () => {
                   const Icon = meta.icon;
                   const carName = payment.car ? `${payment.car.brand || payment.car.make || ''} ${payment.car.model || ''}`.trim() : '';
                   return (
-                    <tr key={payment._id} className="hover:bg-surface-container-high/40 transition-colors">
+                    <tr key={payment._id} className="hover:bg-canvas/70 transition-colors">
                       <td className="py-3.5 px-5">
                         <div className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container-low border border-outline-variant/15" style={{ color: meta.color }}>
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-canvas border border-line" style={{ color: meta.color }}>
                             <Icon size={15} />
                           </span>
-                          <span className="font-heading font-semibold text-ink">{payment.paymentType}</span>
+                          <span className="font-heading font-bold text-ink">{payment.paymentType}</span>
                         </div>
                       </td>
                       <td className="py-3.5 px-5 whitespace-nowrap">
                         {payment.car ? (
-                          <span className="inline-flex items-center gap-1.5 text-secondary">
-                            <Car size={13} className="text-muted shrink-0" />
-                            <span className="text-ink">{carName || 'Vehicle'}</span>
+                          <span className="inline-flex items-center gap-1.5 text-ink-secondary">
+                            <Car size={13} className="text-ink-muted shrink-0" />
+                            <span className="text-ink font-medium">{carName || 'Vehicle'}</span>
                             {payment.car.registrationNumber && (
-                              <span className="text-xs text-muted font-mono">({payment.car.registrationNumber})</span>
+                              <span className="text-xs text-ink-muted font-mono">({payment.car.registrationNumber})</span>
                             )}
                           </span>
                         ) : (
-                          <span className="text-muted">—</span>
+                          <span className="text-ink-muted">—</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-5 font-heading font-semibold text-ink tabular-nums">
+                      <td className="py-3.5 px-5 font-heading font-bold text-ink tabular-nums">
                         {formatCurrency(payment.amount)}
                       </td>
                       <td className="py-3.5 px-5">
-                        <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${STATUS_STYLE[payment.status] || STATUS_STYLE.pending}`}>
+                        <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${STATUS_STYLE[payment.status] || STATUS_STYLE.pending}`}>
                           {payment.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-5">
+                      <td className="py-3.5 px-5 whitespace-nowrap">
                         <div className="text-ink tabular-nums">
                           {new Date(payment.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </div>
                         {payment.transactionId && (
-                          <div className="text-[11px] text-muted font-mono mt-0.5">{payment.transactionId}</div>
+                          <div className="text-[11px] text-ink-muted font-mono mt-0.5">{payment.transactionId}</div>
                         )}
                       </td>
-                      <td className="py-3.5 px-5 text-secondary max-w-[180px] truncate" title={payment.note}>
+                      <td className="py-3.5 px-5 text-ink-secondary max-w-[180px] truncate" title={payment.note}>
                         {payment.note || '—'}
                       </td>
                       <td className="py-3.5 px-5 text-right">
@@ -432,7 +429,7 @@ const PaymentTracker = () => {
                               type="button"
                               aria-label="Confirm delete payment"
                               onClick={() => handleDelete(payment._id)}
-                              className="rounded-md bg-red-500/20 px-2 py-1 text-xs font-medium text-red-200 hover:bg-red-500/30"
+                              className="rounded-md bg-danger px-2 py-1 text-xs font-semibold text-white"
                             >
                               Delete
                             </button>
@@ -440,7 +437,7 @@ const PaymentTracker = () => {
                               type="button"
                               aria-label="Cancel delete"
                               onClick={() => setDeleteId(null)}
-                              className="rounded-md p-1 text-muted hover:text-ink"
+                              className="rounded-md p-1 text-ink-muted hover:text-ink"
                             >
                               <X size={14} />
                             </button>
@@ -450,7 +447,7 @@ const PaymentTracker = () => {
                             type="button"
                             aria-label="Delete payment"
                             onClick={() => setDeleteId(payment._id)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-red-500/10 hover:text-red-300 transition-colors"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-danger-soft hover:text-danger transition-colors"
                           >
                             <Trash2 size={15} />
                           </button>
@@ -465,40 +462,36 @@ const PaymentTracker = () => {
         </div>
 
         {filteredPayments.length > 0 && (
-          <div className="flex items-center justify-between border-t border-outline-variant/15 bg-surface-container-low/60 px-5 py-3 text-sm">
-            <span className="text-secondary tabular-nums">
+          <div className="flex items-center justify-between border-t border-line bg-paper-muted/50 px-5 py-3 text-sm">
+            <span className="text-ink-secondary tabular-nums">
               {filteredPayments.length} payment{filteredPayments.length !== 1 ? 's' : ''}
             </span>
-            <span className="font-heading font-bold text-ink tabular-nums">
+            <span className="font-heading font-extrabold text-ink tabular-nums">
               Total: {formatCurrency(filteredPayments.reduce((s, p) => s + Number(p.amount || 0), 0))}
             </span>
           </div>
         )}
       </div>
 
-      {/* Add Payment Modal */}
       {showForm && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-payment-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4"
           onClick={() => setShowForm(false)}
         >
-          <div
-            className="glass-card w-full max-w-lg shadow-panel overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-outline-variant/15 px-6 py-4">
+          <div className="sheet w-full max-w-lg shadow-lift overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-paper-muted/50">
               <div>
                 <h2 id="add-payment-title" className="font-heading text-lg font-bold text-ink">New payment</h2>
-                <p className="text-xs text-secondary">Record a vehicle expense</p>
+                <p className="text-xs text-ink-secondary">Record a vehicle expense</p>
               </div>
               <button
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setShowForm(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-container-high hover:text-ink"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper-muted hover:text-ink"
               >
                 <X size={18} />
               </button>
@@ -538,7 +531,7 @@ const PaymentTracker = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="pay-car" className="field-label">
-                    Vehicle <span className="text-muted font-normal">(optional)</span>
+                    Vehicle <span className="text-ink-muted font-normal">(optional)</span>
                   </label>
                   <select
                     id="pay-car"
@@ -572,7 +565,7 @@ const PaymentTracker = () => {
 
               <div>
                 <p className="field-label">
-                  Date <span className="text-muted font-normal">(defaults to today)</span>
+                  Date <span className="text-ink-muted font-normal">(defaults to today)</span>
                 </p>
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DatePicker
@@ -581,18 +574,18 @@ const PaymentTracker = () => {
                     sx={{
                       width: '100%',
                       '& .MuiInputBase-root': {
-                        color: '#f1f5f9',
-                        fontFamily: 'Manrope, sans-serif',
+                        color: '#141918',
+                        fontFamily: 'Public Sans, sans-serif',
                         fontSize: '14px',
-                        backgroundColor: '#101724',
-                        border: '1px solid rgba(110,132,163,0.2)',
+                        backgroundColor: '#ffffff',
+                        border: '1px solid #b8c5c0',
                         borderRadius: '8px',
-                        '&:hover': { borderColor: 'rgba(110,132,163,0.4)' },
-                        '&.Mui-focused': { borderColor: '#60b6f5' },
+                        '&:hover': { borderColor: '#0f3d2e' },
+                        '&.Mui-focused': { borderColor: '#0f3d2e' },
                       },
                       '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
                       '& .MuiInputBase-input': { padding: '10px 14px' },
-                      '& .MuiSvgIcon-root': { color: '#a3b3c9' },
+                      '& .MuiSvgIcon-root': { color: '#60706b' },
                     }}
                   />
                 </LocalizationProvider>
@@ -600,7 +593,7 @@ const PaymentTracker = () => {
 
               <div>
                 <label htmlFor="pay-note" className="field-label">
-                  Note <span className="text-muted font-normal">(optional)</span>
+                  Note <span className="text-ink-muted font-normal">(optional)</span>
                 </label>
                 <input
                   id="pay-note"
@@ -612,7 +605,7 @@ const PaymentTracker = () => {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="flex justify-end gap-2.5 pt-2">
                 <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">
                   Cancel
                 </button>

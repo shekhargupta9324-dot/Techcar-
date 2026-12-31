@@ -32,8 +32,8 @@ const LocationFinder = () => {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-ink">Service Locator</h1>
-          <p className="mt-1 text-sm text-secondary">
+          <h1 className="text-3xl font-heading font-extrabold text-ink">Service Locator</h1>
+          <p className="mt-1 text-sm text-ink-secondary">
             Find nearby RTO offices, PUC centers, authorized garages, and car washes.
           </p>
         </div>
@@ -41,7 +41,7 @@ const LocationFinder = () => {
 
       <form
         onSubmit={handleSearch}
-        className="glass-card p-5 sm:p-6 mb-8 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+        className="sheet p-5 sm:p-6 mb-7 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
       >
         <div className="md:col-span-4">
           <label htmlFor="loc-type" className="field-label">Service type</label>
@@ -79,14 +79,14 @@ const LocationFinder = () => {
       </form>
 
       {results.length === 0 && !loading && hasSearched && (
-        <div className="glass-card p-12 text-center border-dashed flex flex-col items-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-muted">
+        <div className="sheet p-12 text-center border-dashed flex flex-col items-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-racing-soft text-racing">
             <MapPin size={22} />
           </div>
-          <h2 className="font-heading text-lg font-semibold text-ink">
+          <h2 className="font-heading text-lg font-bold text-ink">
             No exact matches via OpenStreetMap
           </h2>
-          <p className="mt-1.5 mb-6 max-w-md text-sm text-secondary leading-relaxed">
+          <p className="mt-1.5 mb-6 max-w-md text-sm text-ink-secondary leading-relaxed">
             OpenStreetMap may not index every &ldquo;{params.type}&rdquo; near &ldquo;{params.pincode}&rdquo;. Try opening the same search on Google Maps.
           </p>
           <a
@@ -95,18 +95,17 @@ const LocationFinder = () => {
             rel="noreferrer"
             className="btn-primary"
           >
-            <Search size={16} />
-            Search on Google Maps
+            <Search size={16} /> Search on Google Maps
           </a>
         </div>
       )}
 
       {results.length === 0 && !loading && !hasSearched && (
-        <div className="glass-card p-12 text-center border-dashed flex flex-col items-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-muted">
+        <div className="sheet p-12 text-center border-dashed flex flex-col items-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-racing-soft text-racing">
             <MapPin size={22} />
           </div>
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-ink-secondary">
             Enter a pincode or neighborhood above to list nearby service hubs.
           </p>
         </div>
@@ -117,23 +116,21 @@ const LocationFinder = () => {
           {results.map((loc, idx) => (
             <div
               key={`${loc.name}-${idx}`}
-              className="glass-card p-6 flex flex-col justify-between gap-5 hover:border-outline-variant/35"
+              className="sheet p-6 flex flex-col justify-between gap-5 hover:border-racing/35"
             >
-              <div>
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-                    <MapPin size={17} />
-                  </div>
-                  <div>
-                    <h2 className="font-heading text-base font-semibold text-ink">{loc.name}</h2>
-                    <p className="mt-1 text-sm text-secondary leading-relaxed">{loc.address}</p>
-                  </div>
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-racing-soft text-racing">
+                  <MapPin size={17} />
+                </div>
+                <div>
+                  <h2 className="font-heading text-base font-bold text-ink">{loc.name}</h2>
+                  <p className="mt-1 text-sm text-ink-secondary leading-relaxed">{loc.address}</p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-outline-variant/15 pt-4">
-                <span className="inline-flex items-center gap-1 rounded-md border border-outline-variant/20 bg-surface-container-low px-2.5 py-1 text-xs font-medium text-ink tabular-nums">
-                  <Star size={12} className="fill-amber-400 text-amber-400" />
+              <div className="flex items-center justify-between border-t border-line pt-4">
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-signal tabular-nums">
+                  <Star size={12} className="fill-amber-signal text-amber-signal" />
                   {loc.rating || 'N/A'} ({loc.user_ratings_total || 0})
                 </span>
                 <a
@@ -142,8 +139,7 @@ const LocationFinder = () => {
                   rel="noreferrer"
                   className="btn-secondary py-1.5 px-3 text-xs"
                 >
-                  <Navigation size={13} />
-                  Navigate
+                  <Navigation size={13} /> Navigate
                 </a>
               </div>
             </div>

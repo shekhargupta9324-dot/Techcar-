@@ -1,50 +1,47 @@
 const STEPS = [
   {
-    step: '1',
-    title: 'Create your account',
-    description: 'Sign up with your email and add optional phone and city details for local service matching.',
+    n: '1',
+    title: 'Register your account',
+    description: 'Sign up with email and optionally add your phone number and city for tailored service lookup.',
   },
   {
-    step: '2',
-    title: 'Register your vehicles',
-    description: 'Add each car’s brand, model, year, and registration number to organize records per vehicle.',
+    n: '2',
+    title: 'Add each vehicle',
+    description: 'Enter brand, model, year, and registration plate so documents and costs stay separated per car.',
   },
   {
-    step: '3',
-    title: 'Upload documents',
-    description: 'Save RC, insurance, PUC, and receipts once—keep expiry dates and originals easy to open.',
+    n: '3',
+    title: 'File your records',
+    description: 'Upload RC, insurance, PUC, and receipts once—preview originals and keep expiry dates visible.',
   },
   {
-    step: '4',
-    title: 'Stay ahead of renewals',
-    description: 'Review your dashboard health chart, active reminders, and spending breakdown anytime.',
+    n: '4',
+    title: 'Track renewals & spend',
+    description: 'Review your readiness score, upcoming alerts, and monthly maintenance totals at a glance.',
   },
 ];
 
 const Journey = () => {
   return (
-    <section id="workflow" className="bg-surface-container-lowest py-20 lg:py-24 border-b border-outline-variant/10">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-12">
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-            Four steps to get organized
+    <section id="workflow" className="bg-racing text-white py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="max-w-2xl mb-14">
+          <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Up and running in four steps.
           </h2>
-          <p className="mt-3 text-base text-secondary">
-            Set up your garage in a few minutes and stop digging through email threads for policy PDFs.
+          <p className="mt-3 text-base text-white/75 leading-relaxed">
+            Move your paperwork out of gloveboxes and email threads into a clean, repeatable checklist.
           </p>
         </div>
 
-        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {STEPS.map(({ step, title, description }) => (
-            <li
-              key={step}
-              className="rounded-xl border border-outline-variant/15 bg-surface-container p-6 flex flex-col gap-3"
-            >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 font-heading text-sm font-bold text-primary tabular-nums">
-                {step}
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          {STEPS.map((s) => (
+            <li key={s.n} className="border-t border-white/25 pt-5 flex flex-col gap-3">
+              <span className="font-heading text-2xl font-extrabold text-[#f2a922] tabular-nums">
+                {s.n}
               </span>
-              <h3 className="font-heading text-lg font-semibold text-ink">{title}</h3>
-              <p className="text-sm leading-relaxed text-secondary">{description}</p>
+              <h3 className="font-heading text-lg font-bold text-white">{s.title}</h3>
+              <p className="text-sm leading-relaxed text-white/75">{s.description}</p>
             </li>
           ))}
         </ol>

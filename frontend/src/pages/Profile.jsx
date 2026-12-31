@@ -119,63 +119,62 @@ const Profile = () => {
     <div className="page-container max-w-5xl">
       <div className="page-header">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-ink">Account Settings</h1>
-          <p className="mt-1 text-sm text-secondary">Manage your personal details and password.</p>
+          <h1 className="text-3xl font-heading font-extrabold text-ink">Account</h1>
+          <p className="mt-1 text-sm text-ink-secondary">Manage your personal details and password.</p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
-          <ShieldCheck size={14} />
-          Verified driver
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-racing-soft px-3 py-1.5 text-xs font-semibold text-racing">
+          <ShieldCheck size={14} /> Verified driver
         </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-4">
-          <div className="glass-card p-6 flex flex-col items-center text-center space-y-4">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-3xl font-heading font-bold text-surface-lowest select-none">
+          <div className="sheet p-6 flex flex-col items-center text-center space-y-4">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-racing text-3xl font-heading font-extrabold text-white select-none">
               {avatarLetter}
             </div>
             <div>
               <h2 className="font-heading text-lg font-bold text-ink">{user?.name}</h2>
-              <p className="text-xs text-muted capitalize mt-0.5">{user?.role || 'user'}</p>
+              <p className="text-xs text-ink-muted capitalize mt-0.5">{user?.role || 'user'}</p>
             </div>
-            <div className="w-full border-t border-outline-variant/15 pt-4 space-y-2 text-xs text-secondary">
+            <div className="w-full border-t border-line pt-4 space-y-2 text-xs text-ink-secondary">
               <div className="flex items-center justify-center gap-2">
-                <Mail size={13} className="text-primary shrink-0" />
+                <Mail size={13} className="text-racing shrink-0" />
                 <span className="truncate">{user?.email}</span>
               </div>
               {user?.phone && (
                 <div className="flex items-center justify-center gap-2 tabular-nums">
-                  <Phone size={13} className="text-primary shrink-0" />
+                  <Phone size={13} className="text-racing shrink-0" />
                   <span>{user.phone}</span>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="glass-card p-5 space-y-1.5">
-            <p className="font-heading text-xs font-semibold text-primary">Tip</p>
-            <p className="text-xs text-secondary leading-relaxed">
-              Adding your phone number and city boosts your dashboard readiness score and speeds up local service matching.
+          <div className="sheet p-5 bg-racing-soft/60 border-racing/15 space-y-1.5">
+            <p className="font-heading text-xs font-bold text-racing">Tip</p>
+            <p className="text-xs text-ink-secondary leading-relaxed">
+              Adding your phone number and city raises your readiness score and speeds up local service matching.
             </p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="lg:col-span-8 space-y-6">
-          <div className="glass-card p-6 space-y-5">
-            <div className="flex items-center gap-3 border-b border-outline-variant/15 pb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+          <div className="sheet p-6 space-y-5">
+            <div className="flex items-center gap-3 border-b border-line pb-4">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-racing-soft text-racing">
                 <User size={17} />
               </div>
               <div>
-                <h2 className="font-heading text-base font-semibold text-ink">Personal information</h2>
-                <p className="text-xs text-secondary">Update your display name, phone, and city</p>
+                <h2 className="font-heading text-base font-bold text-ink">Personal information</h2>
+                <p className="text-xs text-ink-secondary">Update your display name, phone, and city</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="prof-name" className="field-label flex items-center gap-1.5">
-                  <User size={13} className="text-primary" /> Full name
+                  <User size={13} className="text-racing" /> Full name
                 </label>
                 <input
                   id="prof-name"
@@ -189,21 +188,15 @@ const Profile = () => {
 
               <div>
                 <label htmlFor="prof-email" className="field-label flex items-center gap-1.5">
-                  <Mail size={13} className="text-muted" /> Email address
+                  <Mail size={13} className="text-ink-muted" /> Email address
                 </label>
-                <input
-                  id="prof-email"
-                  type="email"
-                  className="input-field opacity-60 cursor-not-allowed"
-                  value={formData.email}
-                  disabled
-                />
-                <p className="mt-1 text-xs text-muted">Email cannot be changed.</p>
+                <input id="prof-email" type="email" className="input-field" value={formData.email} disabled />
+                <p className="mt-1 text-xs text-ink-muted">Email cannot be changed.</p>
               </div>
 
               <div>
                 <label htmlFor="prof-phone" className="field-label flex items-center gap-1.5">
-                  <Phone size={13} className="text-primary" /> Phone number
+                  <Phone size={13} className="text-racing" /> Phone number
                 </label>
                 <input
                   id="prof-phone"
@@ -217,7 +210,7 @@ const Profile = () => {
 
               <div>
                 <label htmlFor="prof-address" className="field-label flex items-center gap-1.5">
-                  <MapPin size={13} className="text-primary" /> City / address
+                  <MapPin size={13} className="text-racing" /> City / address
                 </label>
                 <input
                   id="prof-address"
@@ -231,32 +224,28 @@ const Profile = () => {
             </div>
           </div>
 
-          <div className="glass-card p-6 space-y-5">
-            <div className="flex items-center gap-3 border-b border-outline-variant/15 pb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+          <div className="sheet p-6 space-y-5">
+            <div className="flex items-center gap-3 border-b border-line pb-4">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-racing-soft text-racing">
                 <KeyRound size={17} />
               </div>
               <div>
-                <h2 className="font-heading text-base font-semibold text-ink">Change password</h2>
-                <p className="text-xs text-secondary">Leave blank to keep your existing password</p>
+                <h2 className="font-heading text-base font-bold text-ink">Change password</h2>
+                <p className="text-xs text-ink-secondary">Leave blank to keep your existing password</p>
               </div>
             </div>
 
             <div className="space-y-4">
               <div>
                 <label htmlFor="prof-new-pw" className="field-label flex items-center gap-1.5">
-                  <Lock size={13} className="text-primary" /> New password
+                  <Lock size={13} className="text-racing" /> New password
                 </label>
                 <div className="relative">
                   <input
                     id="prof-new-pw"
                     type={newPasswordVisible ? 'text' : 'password'}
                     className={`input-field pr-10 ${
-                      isPasswordTooShort
-                        ? 'border-red-400/60 focus:border-red-400'
-                        : newPassword.length >= MIN_PW_LENGTH
-                        ? 'border-emerald-400/60 focus:border-emerald-400'
-                        : ''
+                      isPasswordTooShort ? 'border-danger' : newPassword.length >= MIN_PW_LENGTH ? 'border-ok' : ''
                     }`}
                     placeholder={`Minimum ${MIN_PW_LENGTH} characters`}
                     value={newPassword}
@@ -272,13 +261,13 @@ const Profile = () => {
                     type="button"
                     aria-label={newPasswordVisible ? 'Hide new password' : 'Show new password'}
                     onClick={() => setNewPasswordVisible((v) => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-ink-muted hover:text-ink"
                   >
                     {newPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
                 {newPassword.length > 0 && (
-                  <p className={`mt-1.5 text-xs ${isPasswordTooShort ? 'text-red-300' : 'text-emerald-300'}`}>
+                  <p className={`mt-1.5 text-xs font-medium ${isPasswordTooShort ? 'text-danger' : 'text-ok'}`}>
                     {isPasswordTooShort
                       ? `At least ${MIN_PW_LENGTH} characters required (${newPassword.length}/${MIN_PW_LENGTH}).`
                       : 'Password length looks good.'}
@@ -289,18 +278,14 @@ const Profile = () => {
               {newPassword.length > 0 && (
                 <div>
                   <label htmlFor="prof-cur-pw" className="field-label flex items-center gap-1.5">
-                    <ShieldCheck size={13} className="text-primary" /> Current password
+                    <ShieldCheck size={13} className="text-racing" /> Current password
                   </label>
                   <div className="relative">
                     <input
                       id="prof-cur-pw"
                       type={currentPasswordVisible ? 'text' : 'password'}
                       className={`input-field pr-16 ${
-                        currentPwMatch === true
-                          ? 'border-emerald-400/60 focus:border-emerald-400'
-                          : currentPwMatch === false
-                          ? 'border-red-400/60 focus:border-red-400'
-                          : ''
+                        currentPwMatch === true ? 'border-ok' : currentPwMatch === false ? 'border-danger' : ''
                       }`}
                       placeholder="Confirm your current password"
                       value={currentPassword}
@@ -310,22 +295,22 @@ const Profile = () => {
                       type="button"
                       aria-label={currentPasswordVisible ? 'Hide current password' : 'Show current password'}
                       onClick={() => setCurrentPasswordVisible((v) => !v)}
-                      className="absolute right-9 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-ink"
+                      className="absolute right-9 top-1/2 -translate-y-1/2 p-1 text-ink-muted hover:text-ink"
                     >
                       {currentPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                     <span className="absolute right-3 top-1/2 -translate-y-1/2">
                       {checkingPw ? (
-                        <Loader2 size={15} className="animate-spin text-primary" />
+                        <Loader2 size={15} className="animate-spin text-racing" />
                       ) : currentPwMatch === true ? (
-                        <CheckCircle2 size={16} className="text-emerald-400" />
+                        <CheckCircle2 size={16} className="text-ok" />
                       ) : currentPwMatch === false ? (
-                        <XCircle size={16} className="text-red-400" />
+                        <XCircle size={16} className="text-danger" />
                       ) : null}
                     </span>
                   </div>
                   {currentPassword && !checkingPw && (
-                    <p className={`mt-1.5 text-xs ${currentPwMatch ? 'text-emerald-300' : 'text-red-300'}`}>
+                    <p className={`mt-1.5 text-xs font-medium ${currentPwMatch ? 'text-ok' : 'text-danger'}`}>
                       {currentPwMatch ? 'Current password verified.' : 'Incorrect current password.'}
                     </p>
                   )}

@@ -1,4 +1,10 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchUser, setLoading } from './store/authSlice';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -15,13 +21,13 @@ import PaymentTracker from './pages/PaymentTracker';
 import Profile from './pages/Profile';
 import Forum from './pages/Forum';
 import DiscussionDetail from './pages/DiscussionDetail';
-import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
-import { fetchUser, setLoading } from './store/authSlice';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+
+const PUBLIC_PATHS = ['/', '/login', '/register'];
+
 function App() {
   const dispatch = useDispatch();
+  const location = useLocation();
+  const { user } = useSelector((state) => state.auth);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -32,16 +38,19 @@ function App() {
     }
   }, [dispatch]);
 
+  const isPublic = PUBLIC_PATHS.includes(location.pathname);
+  const useSidebar = Boolean(user) && !isPublic;
+
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-ink font-body">
-      <ToastContainer position="bottom-right" hideProgressBar theme="dark" autoClose={2500} />
-      <Navbar />
-      <main className="flex-grow pt-16">
+    <div className="min-h-screen bg-canvas text-ink font-body">
+      <ToastContainer position="bottom-right" hideProgressBar theme="light" autoClose={2500} />
+      <Navbar useSidebar={useSidebar} />
+      <main className={useSidebar ? 'lg:pl-64 pt-14 lg:pt-0 min-h-screen' : isPublic && location.pathname !== '/' ? 'min-h-screen' : 'pt-16 min-h-screen'}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          
+
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/my-cars" element={<MyCars />} />
@@ -57,7 +66,7 @@ function App() {
         </Routes>
       </main>
     </div>
-  )
+  );
 }
 
 export default App;

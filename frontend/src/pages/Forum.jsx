@@ -81,9 +81,9 @@ const Forum = () => {
   if (loading) {
     return (
       <div className="page-container space-y-4">
-        <div className="h-14 w-64 rounded-xl bg-surface-container animate-pulse mb-6" />
+        <div className="h-14 w-64 rounded-xl bg-paper-muted animate-pulse mb-6" />
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-28 rounded-xl bg-surface-container animate-pulse" />
+          <div key={i} className="h-28 rounded-xl bg-paper border border-line animate-pulse" />
         ))}
       </div>
     );
@@ -93,9 +93,9 @@ const Forum = () => {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-ink">Community Forum</h1>
-          <p className="mt-1 text-sm text-secondary">
-            Ask maintenance questions and share ownership tips with other drivers.
+          <h1 className="text-3xl font-heading font-extrabold text-ink">Owner Forum</h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Ask maintenance questions and trade ownership tips with other drivers.
           </p>
         </div>
         <button
@@ -116,8 +116,8 @@ const Forum = () => {
       </div>
 
       {showForm && (
-        <div className="glass-card p-6 mb-8">
-          <h2 className="font-heading text-lg font-semibold text-ink mb-4">Start a discussion</h2>
+        <div className="sheet p-6 mb-7">
+          <h2 className="font-heading text-lg font-bold text-ink mb-4">Start a discussion</h2>
           <form onSubmit={handleCreatePost} className="space-y-4">
             <div>
               <label htmlFor="forum-title" className="field-label">Title</label>
@@ -143,7 +143,7 @@ const Forum = () => {
             </div>
             <div>
               <label htmlFor="forum-tags" className="field-label">
-                Tags <span className="text-muted font-normal">(comma-separated)</span>
+                Tags <span className="text-ink-muted font-normal">(comma-separated)</span>
               </label>
               <input
                 id="forum-tags"
@@ -153,7 +153,7 @@ const Forum = () => {
                 onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
               />
             </div>
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-2.5">
               <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">
                 Cancel
               </button>
@@ -167,12 +167,12 @@ const Forum = () => {
       )}
 
       {posts.length === 0 ? (
-        <div className="glass-card p-12 text-center flex flex-col items-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-muted">
+        <div className="sheet p-12 text-center flex flex-col items-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-racing-soft text-racing">
             <MessageCircle size={22} />
           </div>
-          <h2 className="font-heading text-lg font-semibold text-ink">No discussions yet</h2>
-          <p className="mt-1 mb-5 text-sm text-secondary">Be the first to start a conversation.</p>
+          <h2 className="font-heading text-lg font-bold text-ink">No discussions yet</h2>
+          <p className="mt-1 mb-5 text-sm text-ink-secondary">Be the first to start a conversation.</p>
           {!showForm && (
             <button type="button" onClick={() => setShowForm(true)} className="btn-primary">
               Start discussion
@@ -183,22 +183,22 @@ const Forum = () => {
         <div className="space-y-4">
           {posts.map((post) => (
             <Link key={post._id} to={`/forum/${post._id}`} className="block group">
-              <div className="glass-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-primary/40">
+              <div className="sheet p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-racing/40">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                    <h2 className="font-heading text-lg font-semibold text-ink group-hover:text-primary transition-colors">
+                    <h2 className="font-heading text-lg font-bold text-ink group-hover:text-racing transition-colors">
                       {post.title}
                     </h2>
                     {post.isResolved && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-0.5 text-[11px] font-semibold text-ok">
                         <CheckCircle size={12} /> Solved
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-secondary line-clamp-2 max-w-3xl leading-relaxed mb-3">
+                  <p className="text-sm text-ink-secondary line-clamp-2 max-w-3xl leading-relaxed mb-3">
                     {post.content}
                   </p>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
                     <span className="inline-flex items-center gap-1.5">
                       <UserIcon size={13} /> {post.author?.name || 'Unknown user'}
                     </span>
@@ -210,7 +210,7 @@ const Forum = () => {
                         {post.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+                            className="rounded-md bg-racing-soft px-2 py-0.5 text-[11px] font-semibold text-racing"
                           >
                             {tag}
                           </span>
@@ -220,12 +220,12 @@ const Forum = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-lg border border-outline-variant/15 bg-surface-container-low px-3.5 py-2 shrink-0 w-fit">
-                  <MessageCircle size={16} className="text-secondary" />
-                  <span className="font-heading text-sm font-semibold text-ink tabular-nums">
+                <div className="flex items-center gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 shrink-0 w-fit">
+                  <MessageCircle size={16} className="text-racing" />
+                  <span className="font-heading text-sm font-bold text-ink tabular-nums">
                     {post.replyCount || 0}
                   </span>
-                  <span className="text-xs text-muted sm:hidden">replies</span>
+                  <span className="text-xs text-ink-muted sm:hidden">replies</span>
                 </div>
               </div>
             </Link>

@@ -49,7 +49,7 @@ const MyCars = () => {
       setShowForm(false);
       setFormData({ brand: '', model: '', year: '', registrationNumber: '' });
       fetchCars();
-      toast.success('Vehicle added successfully.');
+      toast.success('Vehicle added.');
     } catch (err) {
       toast.error(err.response?.data?.message || err.message || 'Error adding vehicle.');
     } finally {
@@ -72,10 +72,10 @@ const MyCars = () => {
   if (loading) {
     return (
       <div className="page-container">
-        <div className="h-14 w-56 rounded-xl bg-surface-container animate-pulse mb-8" />
+        <div className="h-14 w-56 rounded-xl bg-paper-muted animate-pulse mb-7" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {[1, 2].map((i) => (
-            <div key={i} className="h-32 rounded-xl bg-surface-container animate-pulse" />
+            <div key={i} className="h-32 rounded-xl bg-paper border border-line animate-pulse" />
           ))}
         </div>
       </div>
@@ -86,9 +86,9 @@ const MyCars = () => {
     <div className="page-container">
       <div className="page-header">
         <div>
-          <h1 className="text-3xl font-heading font-bold text-ink">My Cars</h1>
-          <p className="mt-1 text-sm text-secondary">
-            Manage registered vehicles linked to your document vault and expense log.
+          <h1 className="text-3xl font-heading font-extrabold text-ink">My Cars</h1>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Manage registered vehicles linked to your document vault and expense ledger.
           </p>
         </div>
         <button
@@ -109,8 +109,8 @@ const MyCars = () => {
       </div>
 
       {showForm && (
-        <div className="glass-card p-6 mb-8 max-w-2xl">
-          <h2 className="font-heading text-lg font-semibold text-ink mb-5">Register a vehicle</h2>
+        <div className="sheet p-6 mb-7 max-w-2xl">
+          <h2 className="font-heading text-lg font-bold text-ink mb-5">Register a vehicle</h2>
           <form onSubmit={handleAddCar} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="car-brand" className="field-label">Brand</label>
@@ -159,7 +159,7 @@ const MyCars = () => {
                 onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value.toUpperCase() })}
               />
             </div>
-            <div className="sm:col-span-2 flex justify-end gap-3 pt-2">
+            <div className="sm:col-span-2 flex justify-end gap-2.5 pt-2">
               <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">
                 Cancel
               </button>
@@ -173,13 +173,13 @@ const MyCars = () => {
       )}
 
       {cars.length === 0 ? (
-        <div className="glass-card p-12 text-center flex flex-col items-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-high text-muted">
+        <div className="sheet p-12 text-center flex flex-col items-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-racing-soft text-racing">
             <Car size={22} />
           </div>
-          <h2 className="font-heading text-lg font-semibold text-ink">No vehicles yet</h2>
-          <p className="mt-1 text-sm text-secondary mb-5 max-w-sm">
-            Register your first car to start uploading documents and tracking expenses.
+          <h2 className="font-heading text-lg font-bold text-ink">No vehicles yet</h2>
+          <p className="mt-1 text-sm text-ink-secondary mb-5 max-w-sm">
+            Register your first car to start filing documents and tracking expenses.
           </p>
           {!showForm && (
             <button type="button" onClick={() => setShowForm(true)} className="btn-primary">
@@ -192,18 +192,18 @@ const MyCars = () => {
           {cars.map((car) => (
             <div
               key={car._id}
-              className="glass-card p-6 flex items-start justify-between gap-4 hover:border-outline-variant/35"
+              className="sheet p-6 flex items-start justify-between gap-4 hover:border-racing/30"
             >
               <div className="flex items-start gap-4 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-racing-soft text-racing">
                   <Car size={20} />
                 </div>
                 <div className="min-w-0">
                   <h2 className="font-heading text-xl font-bold text-ink truncate">
                     {car.brand} {car.model}
                   </h2>
-                  <p className="mt-0.5 text-sm text-secondary tabular-nums">{car.year}</p>
-                  <span className="mt-3 inline-block rounded-md border border-outline-variant/20 bg-surface-container-low px-2.5 py-1 font-mono text-xs font-medium tracking-wider text-primary">
+                  <p className="mt-0.5 text-sm text-ink-secondary tabular-nums">{car.year}</p>
+                  <span className="mt-3 inline-block rounded-md border border-line-strong bg-canvas px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-ink">
                     {car.registrationNumber}
                   </span>
                 </div>
@@ -214,7 +214,7 @@ const MyCars = () => {
                 onClick={() => setVehicleToDelete(car)}
                 aria-label={`Remove ${car.brand} ${car.model}`}
                 title="Remove vehicle"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-outline-variant/15 bg-surface-container-low text-muted transition-colors hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-300"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-paper text-ink-muted transition-colors hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
               >
                 <Trash2 size={16} />
               </button>
@@ -228,31 +228,31 @@ const MyCars = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-car-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4"
           onClick={() => setVehicleToDelete(null)}
         >
           <div
-            className="glass-card p-6 sm:p-7 w-full max-w-md shadow-panel"
+            className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="delete-car-title" className="font-heading text-xl font-bold text-ink mb-2">
               Delete vehicle?
             </h2>
-            <p className="text-sm text-secondary leading-relaxed mb-6">
+            <p className="text-sm text-ink-secondary leading-relaxed mb-6">
               Are you sure you want to remove{' '}
               <strong className="text-ink">
                 {vehicleToDelete.brand} {vehicleToDelete.model}
               </strong>{' '}
               ({vehicleToDelete.registrationNumber})? This will also delete its stored documents.
             </p>
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-2.5">
               <button type="button" onClick={() => setVehicleToDelete(null)} className="btn-secondary">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 font-heading text-sm font-semibold text-white transition-colors hover:bg-red-500"
+                className="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 font-heading text-sm font-semibold text-white transition-opacity hover:opacity-90"
               >
                 Delete vehicle
               </button>

@@ -1,32 +1,157 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../store/authSlice';
-import { Car, LogOut, Menu, X } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Car,
+  FileText,
+  Gauge,
+  MapPin,
+  MessageSquare,
+  Wallet,
+  Users,
+  UserCog,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react';
 import { toast } from 'react-toastify';
 
-const AUTH_LINKS = [
-  ['/dashboard', 'Dashboard'],
-  ['/my-cars', 'My Cars'],
-  ['/documents', 'Documents'],
-  ['/recommend', 'AI Match'],
-  ['/location', 'Locator'],
-  ['/chatbot', 'Assistant'],
-  ['/payments', 'Payments'],
-  ['/forum', 'Forum'],
+const BrandMark = ({ light = false }) => (
+  <span className="inline-flex items-center gap-2.5 shrink-0">
+    <span
+      className={`flex h-8 w-8 items-center justify-center rounded-lg border font-heading text-xs font-extrabold tracking-tight ${
+        light
+          ? 'border-white/25 bg-white/10 text-white'
+          : 'border-racing/20 bg-racing text-white'
+      }`}
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M4 15.5V12l2.2-5.2A2 2 0 0 1 8.05 5.5h7.9a2 2 0 0 1 1.85 1.3L20 12v3.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M3 15.5h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="7.5" cy="17.5" r="2" fill="currentColor" />
+        <circle cx="16.5" cy="17.5" r="2" fill="currentColor" />
+      </svg>
+    </span>
+    <span className={`font-heading text-lg font-bold tracking-tight ${light ? 'text-white' : 'text-ink'}`}>
+      Techcar
+    </span>
+  </span>
+);
+
+const NAV_GROUPS = [
+  {
+    label: 'Garage',
+    items: [
+      { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+      { to: '/my-cars', label: 'My Cars', icon: Car },
+      { to: '/documents', label: 'Document Vault', icon: FileText },
+      { to: '/payments', label: 'Expense Ledger', icon: Wallet },
+    ],
+  },
+  {
+    label: 'Tools',
+    items: [
+      { to: '/recommend', label: 'Car Matcher', icon: Gauge },
+      { to: '/location', label: 'Service Locator', icon: MapPin },
+      { to: '/chatbot', label: 'Assistant', icon: MessageSquare },
+    ],
+  },
+  {
+    label: 'Community',
+    items: [
+      { to: '/forum', label: 'Owner Forum', icon: Users },
+      { to: '/profile', label: 'Account', icon: UserCog },
+    ],
+  },
 ];
 
-const Navbar = () => {
+const sidebarLinkClass = ({ isActive }) =>
+  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+    isActive
+      ? 'bg-white text-racing font-semibold'
+      : 'text-white/75 hover:bg-white/10 hover:text-white'
+  }`;
+
+const SidebarContent = ({ user, initials, onClose, onLogout }) => (
+  <div className="flex h-full flex-col bg-racing text-white">
+    <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
+      <Link to="/" onClick={onClose}>
+        <BrandMark light />
+      </Link>
+      <button
+        type="button"
+        aria-label="Close navigation menu"
+        onClick={onClose}
+        className="lg:hidden rounded-lg p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+      >
+        <X size={20} />
+      </button>
+    </div>
+
+    <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+      {NAV_GROUPS.map((group) => (
+        <div key={group.label}>
+          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-white/45 uppercase">
+            {group.label}
+          </p>
+          <div className="space-y-1">
+            {group.items.map((item) => {
+              const ItemIcon = item.icon;
+              return (
+                <NavLink key={item.to} to={item.to} onClick={onClose} className={sidebarLinkClass}>
+                  <ItemIcon size={17} strokeWidth={1.9} />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </nav>
+
+    <div className="border-t border-white/10 p-3">
+      <div className="flex items-center gap-3 rounded-lg bg-racing-deep/70 px-3 py-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-signal text-xs font-bold text-white">
+          {initials}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-white">{user.name || 'Driver'}</p>
+          <p className="truncate text-[11px] text-white/60">{user.email}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          aria-label="Sign out"
+          title="Sign out"
+          className="rounded-md p-1.5 text-white/65 hover:bg-white/10 hover:text-white transition-colors"
+        >
+          <LogOut size={16} />
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
+const Navbar = ({ useSidebar = false }) => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     dispatch(logout());
     setMenuOpen(false);
     navigate('/');
-    toast.info('Signed out successfully.');
+    toast.info('Signed out.');
   };
 
   const initials = user?.name
@@ -39,96 +164,94 @@ const Navbar = () => {
         .toUpperCase()
     : 'U';
 
-  const linkClass = ({ isActive }) =>
-    `px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
-      isActive
-        ? 'bg-primary/15 text-primary'
-        : 'text-secondary hover:text-ink hover:bg-surface-container-high/80'
-    }`;
+  // Hide top bar entirely on split auth screens
+  if (location.pathname === '/login' || location.pathname === '/register') {
+    return null;
+  }
 
+  // Authenticated app shell: deep British Racing Green sidebar + slim mobile topbar
+  if (useSidebar && user) {
+    return (
+      <>
+        {/* Desktop fixed sidebar */}
+        <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col border-r border-racing-deep">
+          <SidebarContent
+            user={user}
+            initials={initials}
+            onClose={() => setMenuOpen(false)}
+            onLogout={handleLogout}
+          />
+        </aside>
+
+        {/* Mobile slim header */}
+        <header className="lg:hidden fixed top-0 left-0 right-0 z-40 flex h-14 items-center justify-between border-b border-line bg-paper/95 backdrop-blur px-4">
+          <Link to="/dashboard">
+            <BrandMark />
+          </Link>
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-paper text-ink"
+          >
+            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </header>
+
+        {/* Mobile drawer overlay */}
+        {menuOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex">
+            <div className="fixed inset-0 bg-ink/40 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
+            <div className="relative w-72 max-w-[82vw] h-full shadow-lift">
+              <SidebarContent
+                user={user}
+                initials={initials}
+                onClose={() => setMenuOpen(false)}
+                onLogout={handleLogout}
+              />
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  // Public daylight header (Landing)
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 glass-nav">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-line bg-paper/90 backdrop-blur-md">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8"
       >
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary transition-colors group-hover:bg-primary/20">
-            <Car size={17} strokeWidth={2} />
-          </div>
-          <span className="font-heading text-lg font-bold tracking-tight text-ink">
-            Intelli<span className="text-primary">Car</span>
-          </span>
+        <Link to="/">
+          <BrandMark />
         </Link>
 
-        <div className="hidden lg:flex items-center gap-1">
+        <div className="hidden md:flex items-center gap-6">
+          <a href="/#features" className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors">
+            Capabilities
+          </a>
+          <a href="/#workflow" className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors">
+            How it works
+          </a>
+          <a href="/#advisor" className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors">
+            Matcher
+          </a>
+          <div className="h-4 w-px bg-line-strong" />
           {user ? (
-            <>
-              {AUTH_LINKS.map(([to, label]) => (
-                <NavLink key={to} to={to} className={linkClass}>
-                  {label}
-                </NavLink>
-              ))}
-
-              <div className="mx-2 h-5 w-px bg-outline-variant/20" />
-
-              <NavLink
-                to="/profile"
-                onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm transition-colors ${
-                    isActive
-                      ? 'border-primary/40 bg-primary/10 text-ink'
-                      : 'border-outline-variant/20 bg-surface-container-low text-secondary hover:border-outline-variant/40 hover:text-ink'
-                  }`
-                }
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-surface-lowest">
-                  {initials}
-                </span>
-                <span className="max-w-[96px] truncate font-medium">
-                  {user.name?.split(' ')[0] || 'Account'}
-                </span>
-              </NavLink>
-
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Sign out"
-                title="Sign out"
-                className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-red-500/10 hover:text-red-300"
-              >
-                <LogOut size={16} />
-              </button>
-            </>
+            <Link to="/dashboard" className="btn-primary py-2 px-4 text-sm">
+              Open garage
+            </Link>
           ) : (
-            <>
-              <a
-                href="/#features"
-                className="px-3 py-1.5 rounded-lg text-sm font-medium text-secondary hover:text-ink hover:bg-surface-container-high/80 transition-colors"
-              >
-                Features
-              </a>
-              <a
-                href="/#workflow"
-                className="px-3 py-1.5 rounded-lg text-sm font-medium text-secondary hover:text-ink hover:bg-surface-container-high/80 transition-colors"
-              >
-                How it works
-              </a>
-              <a
-                href="/#advisor"
-                className="px-3 py-1.5 rounded-lg text-sm font-medium text-secondary hover:text-ink hover:bg-surface-container-high/80 transition-colors"
-              >
-                AI Advisor
-              </a>
-              <div className="mx-2 h-5 w-px bg-outline-variant/20" />
+            <div className="flex items-center gap-2.5">
               <Link to="/login" className="btn-secondary py-2 px-4 text-sm">
                 Sign in
               </Link>
-              <Link to="/register" className="btn-primary ml-1 py-2 px-4 text-sm">
-                Get started
+              <Link to="/register" className="btn-primary py-2 px-4 text-sm">
+                Start free
               </Link>
-            </>
+            </div>
           )}
         </div>
 
@@ -137,89 +260,39 @@ const Navbar = () => {
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant/20 bg-surface-container-low text-ink transition-colors hover:bg-surface-container-high"
+          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-paper text-ink"
         >
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </nav>
 
       {menuOpen && (
-        <div className="lg:hidden border-t border-outline-variant/15 bg-surface-lowest px-5 py-4 shadow-panel">
-          {user ? (
-            <div className="flex flex-col gap-1">
-              {AUTH_LINKS.map(([to, label]) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  onClick={() => setMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-primary/15 text-primary'
-                        : 'text-secondary hover:bg-surface-container-high hover:text-ink'
-                    }`
-                  }
-                >
-                  {label}
-                </NavLink>
-              ))}
-              <NavLink
-                to="/profile"
-                onClick={() => setMenuOpen(false)}
-                className={({ isActive }) =>
-                  `rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-primary/15 text-primary'
-                      : 'text-secondary hover:bg-surface-container-high hover:text-ink'
-                  }`
-                }
-              >
-                Profile ({user.name?.split(' ')[0] || 'Account'})
-              </NavLink>
-              <div className="my-2 h-px bg-outline-variant/15" />
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-red-300 hover:bg-red-500/10"
-              >
-                <LogOut size={16} />
-                Sign out
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <a
-                href="/#features"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-secondary hover:bg-surface-container-high hover:text-ink"
-              >
-                Features
-              </a>
-              <a
-                href="/#workflow"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-secondary hover:bg-surface-container-high hover:text-ink"
-              >
-                How it works
-              </a>
-              <a
-                href="/#advisor"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-secondary hover:bg-surface-container-high hover:text-ink"
-              >
-                AI Advisor
-              </a>
-              <div className="my-1 h-px bg-outline-variant/15" />
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <Link to="/login" onClick={() => setMenuOpen(false)} className="btn-secondary w-full">
+        <div className="md:hidden border-t border-line bg-paper px-5 py-4 space-y-2 shadow-lift">
+          <a href="/#features" onClick={() => setMenuOpen(false)} className="block py-2 text-sm font-medium text-ink-secondary">
+            Capabilities
+          </a>
+          <a href="/#workflow" onClick={() => setMenuOpen(false)} className="block py-2 text-sm font-medium text-ink-secondary">
+            How it works
+          </a>
+          <a href="/#advisor" onClick={() => setMenuOpen(false)} className="block py-2 text-sm font-medium text-ink-secondary">
+            Matcher
+          </a>
+          <div className="pt-2 border-t border-line flex gap-2">
+            {user ? (
+              <Link to="/dashboard" onClick={() => setMenuOpen(false)} className="btn-primary w-full">
+                Open garage
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setMenuOpen(false)} className="btn-secondary flex-1">
                   Sign in
                 </Link>
-                <Link to="/register" onClick={() => setMenuOpen(false)} className="btn-primary w-full">
-                  Get started
+                <Link to="/register" onClick={() => setMenuOpen(false)} className="btn-primary flex-1">
+                  Start free
                 </Link>
-              </div>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </header>

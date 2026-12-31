@@ -94,9 +94,9 @@ const DiscussionDetail = () => {
   if (loading) {
     return (
       <div className="page-container max-w-4xl space-y-5">
-        <div className="h-6 w-32 rounded bg-surface-container animate-pulse" />
-        <div className="h-48 rounded-xl bg-surface-container animate-pulse" />
-        <div className="h-28 rounded-xl bg-surface-container animate-pulse" />
+        <div className="h-6 w-32 rounded bg-paper-muted animate-pulse" />
+        <div className="h-48 rounded-xl bg-paper border border-line animate-pulse" />
+        <div className="h-28 rounded-xl bg-paper border border-line animate-pulse" />
       </div>
     );
   }
@@ -104,7 +104,7 @@ const DiscussionDetail = () => {
   if (!data || !data.post) {
     return (
       <div className="page-container max-w-4xl text-center">
-        <p className="text-red-300 mb-4">Discussion not found.</p>
+        <p className="text-danger mb-4">Discussion not found.</p>
         <Link to="/forum" className="btn-secondary">Back to forum</Link>
       </div>
     );
@@ -116,43 +116,40 @@ const DiscussionDetail = () => {
     <div className="page-container max-w-4xl">
       <Link
         to="/forum"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4 mb-6"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-racing hover:underline underline-offset-4 mb-6"
       >
         <ArrowLeft size={16} /> Back to forum
       </Link>
 
-      <article className="glass-card p-6 sm:p-8 mb-8">
+      <article className="sheet p-6 sm:p-8 mb-7">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-ink">{post.title}</h1>
+          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-ink">{post.title}</h1>
           {post.isResolved && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300 shrink-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-ok-soft px-3 py-1 text-xs font-semibold text-ok shrink-0">
               <CheckCircle size={13} /> Solved
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-secondary mb-6 pb-5 border-b border-outline-variant/15">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low px-3 py-1">
-            <UserIcon size={13} className="text-primary" /> {post.author?.name || 'Unknown user'}
+        <div className="flex flex-wrap items-center gap-3 text-xs text-ink-secondary mb-6 pb-5 border-b border-line">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas border border-line px-3 py-1">
+            <UserIcon size={13} className="text-racing" /> {post.author?.name || 'Unknown user'}
           </span>
           <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <Calendar size={13} className="text-muted" />
+            <Calendar size={13} className="text-ink-muted" />
             {new Date(post.createdAt).toLocaleDateString()} at{' '}
             {new Date(post.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
 
-        <div className="text-sm sm:text-base text-ink/90 leading-relaxed whitespace-pre-wrap max-w-prose">
+        <div className="text-sm sm:text-base text-ink leading-relaxed whitespace-pre-wrap max-w-prose">
           {post.content}
         </div>
 
-        <div className="mt-8 pt-4 border-t border-outline-variant/15 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-8 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {(post.tags || []).map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
-              >
+              <span key={tag} className="rounded-md bg-racing-soft px-2.5 py-0.5 text-xs font-semibold text-racing">
                 {tag}
               </span>
             ))}
@@ -162,7 +159,7 @@ const DiscussionDetail = () => {
             <button
               type="button"
               onClick={() => setShowResolveModal(true)}
-              className="btn-secondary py-2 px-4 text-xs hover:border-emerald-400/40 hover:text-emerald-300"
+              className="btn-secondary py-2 px-4 text-xs hover:border-ok hover:text-ok"
             >
               <CheckCircle size={14} /> Mark as solved
             </button>
@@ -171,13 +168,13 @@ const DiscussionDetail = () => {
       </article>
 
       <div className="mb-4 flex items-center gap-2 text-ink">
-        <MessageCircle size={18} className="text-primary" />
-        <h2 className="font-heading text-lg font-semibold tabular-nums">Replies ({replies.length})</h2>
+        <MessageCircle size={18} className="text-racing" />
+        <h2 className="font-heading text-lg font-bold tabular-nums">Replies ({replies.length})</h2>
       </div>
 
-      <div className="space-y-3 mb-8">
+      <div className="space-y-3 mb-7">
         {replies.length === 0 ? (
-          <div className="glass-card p-8 text-center text-sm text-secondary">
+          <div className="sheet p-8 text-center text-sm text-ink-secondary">
             No replies yet. Add your response below.
           </div>
         ) : (
@@ -187,26 +184,24 @@ const DiscussionDetail = () => {
               <div key={reply._id} className={`flex ${isOwnReply ? 'justify-end' : 'justify-start'}`}>
                 <div
                   className={`w-full sm:w-[85%] rounded-xl border p-5 ${
-                    isOwnReply
-                      ? 'border-primary/25 bg-primary/10'
-                      : 'border-outline-variant/15 bg-surface-container'
+                    isOwnReply ? 'border-racing/25 bg-racing-soft/65' : 'border-line bg-paper shadow-sheet'
                   }`}
                 >
-                  <div className="flex items-center gap-3 mb-3 pb-3 border-b border-outline-variant/15">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-container-highest text-xs font-heading font-bold text-primary">
+                  <div className="flex items-center gap-3 mb-3 pb-3 border-b border-line">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-racing text-xs font-heading font-bold text-white">
                       {reply.author?.name?.[0]?.toUpperCase() || 'U'}
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-ink">
+                      <div className="text-sm font-bold text-ink">
                         {isOwnReply ? 'You' : reply.author?.name || 'Unknown user'}
                       </div>
-                      <div className="text-xs text-muted tabular-nums">
+                      <div className="text-xs text-ink-muted tabular-nums">
                         {new Date(reply.createdAt).toLocaleDateString()} at{' '}
                         {new Date(reply.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
                   </div>
-                  <p className="text-sm text-ink/90 whitespace-pre-wrap leading-relaxed">{reply.content}</p>
+                  <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed">{reply.content}</p>
                 </div>
               </div>
             );
@@ -214,14 +209,14 @@ const DiscussionDetail = () => {
         )}
       </div>
 
-      <div className="glass-card p-6">
-        <h3 className="font-heading text-base font-semibold text-ink mb-4">Add a reply</h3>
+      <div className="sheet p-6">
+        <h3 className="font-heading text-base font-bold text-ink mb-4">Add a reply</h3>
         {post.isResolved ? (
-          <div className="flex items-start gap-3 rounded-lg border border-emerald-400/25 bg-emerald-500/10 p-4 text-sm text-emerald-200">
-            <CheckCircle size={18} className="mt-0.5 shrink-0 text-emerald-300" />
+          <div className="flex items-start gap-3 rounded-lg bg-ok-soft p-4 text-sm text-ok">
+            <CheckCircle size={18} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">Discussion solved</p>
-              <p className="text-emerald-200/80 text-xs mt-0.5">No further replies can be added to this thread.</p>
+              <p className="text-xs mt-0.5 opacity-90">No further replies can be added to this thread.</p>
             </div>
           </div>
         ) : (
@@ -248,15 +243,12 @@ const DiscussionDetail = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4"
           onClick={() => setShowResolveModal(false)}
         >
-          <div
-            className="glass-card w-full max-w-md p-6 shadow-panel"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="sheet w-full max-w-md p-6 shadow-lift" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-3">
-              <div className="flex items-center gap-2.5 text-emerald-300">
+              <div className="flex items-center gap-2.5 text-ok">
                 <AlertTriangle size={20} />
                 <h3 className="font-heading text-lg font-bold text-ink">Mark as solved?</h3>
               </div>
@@ -264,22 +256,22 @@ const DiscussionDetail = () => {
                 type="button"
                 aria-label="Close dialog"
                 onClick={() => setShowResolveModal(false)}
-                className="text-muted hover:text-ink"
+                className="text-ink-muted hover:text-ink"
               >
                 <X size={18} />
               </button>
             </div>
-            <p className="text-sm text-secondary mb-6 leading-relaxed">
+            <p className="text-sm text-ink-secondary mb-6 leading-relaxed">
               This closes the thread permanently and prevents further replies.
             </p>
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-2.5">
               <button type="button" onClick={() => setShowResolveModal(false)} className="btn-secondary">
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmResolve}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 font-heading text-sm font-semibold text-white hover:bg-emerald-500 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-ok px-4 py-2 font-heading text-sm font-semibold text-white hover:opacity-90"
               >
                 <CheckCircle size={15} /> Mark solved
               </button>

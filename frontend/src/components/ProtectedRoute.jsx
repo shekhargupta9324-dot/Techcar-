@@ -6,9 +6,9 @@ const ProtectedRoute = ({ adminOnly = false }) => {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center gap-3 bg-surface">
-        <div className="h-8 w-8 rounded-full border-2 border-primary/25 border-t-primary animate-spin" />
-        <p className="text-sm text-secondary">Loading IntelliCar...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-canvas">
+        <div className="h-8 w-8 rounded-full border-2 border-racing/20 border-t-racing animate-spin" />
+        <p className="text-sm font-medium text-ink-secondary">Opening garage workspace...</p>
       </div>
     );
   }
