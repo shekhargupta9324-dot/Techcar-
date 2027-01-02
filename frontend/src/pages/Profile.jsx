@@ -75,12 +75,17 @@ const Profile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const trimmedName = formData.name.trim();
+    if (!trimmedName) {
+      toast.error('Full name is required.');
+      return;
+    }
     setLoading(true);
     try {
       const dataToUpdate = {
-        name: formData.name,
-        phone: formData.phone,
-        address: formData.address,
+        name: trimmedName,
+        phone: formData.phone.trim(),
+        address: formData.address.trim(),
       };
       if (newPassword) {
         if (newPassword.length < MIN_PW_LENGTH) {
