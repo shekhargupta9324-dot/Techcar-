@@ -42,7 +42,8 @@ const DiscussionDetail = () => {
 
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
     const socketUrl = apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl;
-    const socket = io(socketUrl);
+    const token = localStorage.getItem('token');
+    const socket = io(socketUrl, { auth: { token } });
 
     socket.on('new_reply', (payload) => {
       if (payload.discussionId === id) {

@@ -50,7 +50,8 @@ const Forum = () => {
 
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
     const socketUrl = apiUrl.endsWith('/api') ? apiUrl.slice(0, -4) : apiUrl;
-    const socket = io(socketUrl);
+    const token = localStorage.getItem('token');
+    const socket = io(socketUrl, { auth: { token } });
 
     socket.on('new_discussion', (payload) => {
       setPosts((prev) => (prev.some((p) => p._id === payload._id) ? prev : [payload, ...prev]));
