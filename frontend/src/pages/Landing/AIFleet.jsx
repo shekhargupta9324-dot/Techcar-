@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Zap, Leaf, Car, Gauge, ArrowRight } from 'lucide-react';
+import { useReveal } from '../../hooks/useReveal';
 
 const STYLE_OPTIONS = [
   {
@@ -32,6 +33,7 @@ const STYLE_OPTIONS = [
 const AIFleet = () => {
   const [drivingStyle, setDrivingStyle] = useState('dynamic');
   const [annualKm, setAnnualKm] = useState(18000);
+  const [sectionRef, visible] = useReveal();
   const navigate = useNavigate();
 
   const active = STYLE_OPTIONS.find((opt) => opt.key === drivingStyle) || STYLE_OPTIONS[0];
@@ -43,9 +45,9 @@ const AIFleet = () => {
       : 'Light urban usage';
 
   return (
-    <section id="advisor" className="bg-paper py-20 lg:py-24">
+    <section id="advisor" ref={sectionRef} className="bg-paper py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="max-w-2xl mb-10">
+        <div className={`max-w-2xl mb-10 reveal ${visible ? 'is-visible' : ''}`}>
           <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
             Compare your next car before visiting a showroom.
           </h2>
@@ -99,7 +101,7 @@ const AIFleet = () => {
                 step={1000}
                 value={annualKm}
                 onChange={(e) => setAnnualKm(Number(e.target.value))}
-                className="w-full accent-[#0f3d2e] cursor-pointer"
+                className="range-track w-full cursor-pointer"
               />
               <div className="mt-1.5 flex justify-between text-xs text-ink-muted tabular-nums">
                 <span>5,000 km</span>
@@ -121,7 +123,7 @@ const AIFleet = () => {
           </div>
 
           <div className="lg:col-span-5 rounded-2xl border border-racing/15 bg-racing text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div>
+            <div key={active.key} className="animate-page">
               <p className="text-xs font-medium text-white/60">Recommended focus</p>
               <h3 className="mt-2 font-heading text-2xl font-bold text-white">{active.label}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/80">{active.summary}</p>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, XCircle, ArrowRight } from 'lucide-react';
+import { useReveal } from '../../hooks/useReveal';
 
 const SAMPLE_ROWS = [
   { doc: 'Registration Certificate (RC)', vehicle: 'Hyundai Creta · MH01AB4821', date: 'Dec 31, 2027', status: 'Valid', tone: 'ok' },
@@ -9,10 +10,12 @@ const SAMPLE_ROWS = [
 ];
 
 const CentralControl = () => {
+  const [sectionRef, visible] = useReveal();
+
   return (
-    <section className="bg-canvas py-20 lg:py-24 border-b border-line">
+    <section ref={sectionRef} className="bg-canvas py-20 lg:py-24 border-b border-line">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-5">
+        <div className={`lg:col-span-5 reveal ${visible ? 'is-visible' : ''}`}>
           <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
             Built to be scanned in seconds.
           </h2>
@@ -35,7 +38,7 @@ const CentralControl = () => {
           </Link>
         </div>
 
-        <div className="lg:col-span-7">
+        <div className={`lg:col-span-7 reveal ${visible ? 'is-visible' : ''}`} style={{ '--delay': '120ms' }}>
           <div className="sheet overflow-hidden">
             <div className="flex items-center justify-between border-b border-line bg-paper-muted/60 px-5 py-3.5">
               <div>

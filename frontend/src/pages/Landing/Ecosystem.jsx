@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FileText, Bell, Car, MapPin, MessageSquare, Wallet, Users, ArrowUpRight } from 'lucide-react';
+import { useReveal } from '../../hooks/useReveal';
 
 const CAPABILITIES = [
   {
@@ -47,10 +48,12 @@ const CAPABILITIES = [
 ];
 
 const Ecosystem = () => {
+  const [sectionRef, visible] = useReveal();
+
   return (
-    <section id="features" className="bg-paper py-20 lg:py-24 border-b border-line">
+    <section id="features" ref={sectionRef} className="bg-paper py-20 lg:py-24 border-b border-line">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-4 lg:sticky lg:top-24 h-fit">
+        <div className={`lg:col-span-4 lg:sticky lg:top-24 h-fit reveal ${visible ? 'is-visible' : ''}`}>
           <h2 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
             Seven tools, one binder.
           </h2>
@@ -63,13 +66,14 @@ const Ecosystem = () => {
         </div>
 
         <div className="lg:col-span-8 divide-y divide-line border-y border-line">
-          {CAPABILITIES.map((item) => {
+          {CAPABILITIES.map((item, idx) => {
             const ItemIcon = item.icon;
             return (
               <Link
                 key={item.title}
                 to={item.to}
-                className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-6 px-2 transition-colors hover:bg-canvas/70"
+                style={{ '--delay': `${idx * 45}ms` }}
+                className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-6 px-2 transition-colors hover:bg-canvas/70 reveal ${visible ? 'is-visible' : ''}`}
               >
                 <div className="flex items-start gap-4 max-w-xl">
                   <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas text-racing transition-colors group-hover:bg-racing group-hover:text-white group-hover:border-racing">

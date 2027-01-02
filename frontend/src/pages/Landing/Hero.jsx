@@ -15,12 +15,12 @@ const Hero = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-10 sm:pt-14 pb-10 sm:pb-12">
         {/* Editorial top row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-8 sm:mb-10">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 animate-rise" style={{ '--delay': '0ms' }}>
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold leading-[1.03] tracking-[-0.035em] text-ink">
               Keep every car ready for the road.
             </h1>
           </div>
-          <div className="lg:col-span-5 lg:pb-1">
+          <div className="lg:col-span-5 lg:pb-1 animate-rise" style={{ '--delay': '90ms' }}>
             <p className="text-base leading-relaxed text-ink-secondary max-w-md">
               A calm, daylight garage logbook for vehicle documents, expiry reminders, service costs, nearby RTO offices, and car matching.
             </p>
@@ -37,12 +37,15 @@ const Hero = () => {
         </div>
 
         {/* Full-width custom daylight studio photograph */}
-        <div className="overflow-hidden rounded-2xl border border-line bg-paper shadow-lift">
+        <div
+          className="overflow-hidden rounded-2xl border border-line bg-paper shadow-lift animate-rise"
+          style={{ '--delay': '160ms' }}
+        >
           <div className="aspect-[16/9] w-full overflow-hidden bg-paper-muted">
             <img
               src={heroPhoto}
               alt="Silver-green grand tourer coupe parked inside a bright concrete and aluminum daylight garage studio"
-              className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
+              className="h-full w-full object-cover object-center animate-hero-photo transition-transform duration-700 hover:scale-[1.02]"
             />
           </div>
 
