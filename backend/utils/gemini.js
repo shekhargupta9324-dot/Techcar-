@@ -1,32 +1,32 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
+
 dotenv.config();
 
 const ai = new GoogleGenAI({
-    apiKey: process.env.GENAI_API_KEY,
+  apiKey: process.env.GENAI_API_KEY,
 });
 
+const SYSTEM_INSTRUCTION =
+  'You are the Techcar garage assistant. Keep answers concise, practical, and plain text only (no markdown, bolding, asterisks, or hashtags). Stick to 3-4 short sentences. Only answer questions related to cars, ownership, documents, maintenance, driving, or Techcar; politely decline unrelated topics.';
+
 const getGeminiResponse = async (messages) => {
-    try {
-        // Map our internal database format to Gemini's expected format
-        const formattedHistory = messages.map(msg => ({
-            role: msg.role === "assistant" ? "model" : "user",
-            parts: [{ text: msg.content }]
-        }));
+  const formattedHistory = messages.map((msg) => ({
+    role: msg.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: msg.content }],
+  }));
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            // model: "gemini-2.5-flash-lite",
-            contents: formattedHistory,
-            config: {
-                systemInstruction: "You are IntelliBot, an AI assistant for the IntelliCar platform. Your responses MUST be extremely concise, straight to the point, and highly summarized. Provide answers in plain text ONLY. ABSOLUTELY DO NOT use bolding, asterisks, hashtags, or markdown formatting, as the frontend cannot render them. Keep your response under 3-4 short sentences or points. FIRM RULE: I am an AI exclusively designed for IntelliCar. If the user asks ANY question or topic completely unrelated to cars, vehicles, driving, transportation, or the IntelliCar platform itself, you MUST politely decline to answer, stating that you can only help with car-related inquiries."
-            }
-        });
+  const response = await ai.models.generateContent({
+    model: 'gemini-2.5-flash',
+    contents: formattedHistory,
+    config: { systemInstruction: SYSTEM_INSTRUCTION },
+  });
 
-        return response.candidates[0].content.parts[0].text;
-    } catch (err) {
-        throw new Error(err.message);
-    }
-}
+  const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    throw new Error('Model returned an empty response');
+  }
+  return text;
+};
 
 export default getGeminiResponse;
