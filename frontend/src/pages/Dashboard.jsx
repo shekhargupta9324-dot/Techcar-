@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 import { useTheme } from '../context/ThemeContext';
+import { computeReadiness } from '../utils/readiness';
 
 const Dashboard = () => {
   const { user } = useSelector((state) => state.auth);
@@ -92,37 +93,11 @@ const Dashboard = () => {
 
         const reminders = remRes.data.data || [];
 
-        let score = 10;
-        const recommendations = [];
-
-        if (user?.phone) score += 5;
-        else recommendations.push({ id: 'p1', points: '+5%', text: 'Add a phone number for renewal alerts', action: 'Update profile', link: '/profile' });
-
-        if (user?.address) score += 5;
-        else recommendations.push({ id: 'p2', points: '+5%', text: 'Set your city for local service matching', action: 'Update profile', link: '/profile' });
-
-        if (docTypesPresent.has('License')) score += 20;
-        else recommendations.push({ id: 'd2', points: '+20%', text: 'Upload your Driving License', action: 'Upload document', link: '/documents' });
-
-        if (cars.length > 0) {
-          score += 10;
-          if (docTypesPresent.has('RC')) score += 15;
-          else recommendations.push({ id: 'd3', points: '+15%', text: 'Upload your Vehicle RC certificate', action: 'Upload document', link: '/documents' });
-
-          if (docTypesPresent.has('Insurance')) score += 20;
-          else recommendations.push({ id: 'd4', points: '+20%', text: 'Add an active insurance policy', action: 'Upload document', link: '/documents' });
-
-          if (docTypesPresent.has('PUC')) score += 15;
-          else recommendations.push({ id: 'd5', points: '+15%', text: 'Upload your PUC certificate', action: 'Upload document', link: '/documents' });
-        } else {
-          recommendations.push({ id: 'c1', points: '+10%', text: 'Register your first vehicle to begin tracking', action: 'Add vehicle', link: '/my-cars' });
-        }
-
-        score = Math.min(score, 100);
-        let rank = 'Rookie';
-        if (score >= 100) rank = 'Fleet Master';
-        else if (score >= 75) rank = 'Road Ready';
-        else if (score >= 40) rank = 'Protected';
+        const { securityScore, securityRank, recommendations } = computeReadiness({
+          user: { phone: user?.phone, address: user?.address },
+          carCount: cars.length,
+          docTypesPresent,
+        });
 
         setStats({
           cars: cars.length,
@@ -130,8 +105,8 @@ const Dashboard = () => {
           totalDocs,
           reminders,
           docHealth: { valid, expiring, expired },
-          securityScore: score,
-          securityRank: rank,
+          securityScore,
+          securityRank,
           recommendations,
         });
       } catch (err) {
