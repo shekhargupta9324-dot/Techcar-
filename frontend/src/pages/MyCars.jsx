@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../api';
 import { Loader2, Plus, Trash2, Car, X } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { validateCarForm } from '../utils/validation';
 
 const MyCars = () => {
   const [cars, setCars] = useState([]);
@@ -43,9 +44,14 @@ const MyCars = () => {
 
   const handleAddCar = async (e) => {
     e.preventDefault();
+    const { value, error } = validateCarForm(formData);
+    if (error) {
+      toast.error(error);
+      return;
+    }
     setSubmitting(true);
     try {
-      await api.post('/cars', formData);
+      await api.post('/cars', value);
       setShowForm(false);
       setFormData({ brand: '', model: '', year: '', registrationNumber: '' });
       fetchCars();

@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { FileText, Upload, Calendar, Bell, X, Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
+import { validateDocumentFile } from '../utils/validation';
 
 const STATUS_STYLE = {
   valid: 'bg-ok-soft text-ok',
@@ -17,6 +18,7 @@ const Documents = () => {
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [file, setFile] = useState(null);
+  const fileInputRef = useRef(null);
   const [docType, setDocType] = useState('RC');
   const [viewDoc, setViewDoc] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -105,7 +107,12 @@ const Documents = () => {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!file || !selectedCar) return;
+    if (!selectedCar) return;
+    const validationError = validateDocumentFile(file);
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
 
     setUploading(true);
     const formData = new FormData();
@@ -117,10 +124,11 @@ const Documents = () => {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       toast.success('Document uploaded and scanned.');
       fetchDocuments(selectedCar);
-    } catch {
-      toast.error('Error uploading document. Check server logs.');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Error uploading document. Check server logs.');
     } finally {
       setUploading(false);
     }
@@ -264,12 +272,26 @@ const Documents = () => {
               </div>
 
               <div>
-                <label htmlFor="doc-file" className="field-label">File (Image or PDF)</label>
+                <label htmlFor="doc-file" className="field-label">File (JPG, PNG, or PDF · max 5 MB)</label>
                 <input
+                  ref={fileInputRef}
                   id="doc-file"
                   type="file"
+                  accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                   className="block w-full text-sm text-ink-secondary file:mr-3 file:rounded-lg file:border file:border-line-strong file:bg-canvas file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-ink hover:file:bg-paper-muted file:cursor-pointer"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0] || null;
+                    if (picked) {
+                      const err = validateDocumentFile(picked);
+                      if (err) {
+                        toast.error(err);
+                        e.target.value = '';
+                        setFile(null);
+                        return;
+                      }
+                    }
+                    setFile(picked);
+                  }}
                 />
               </div>
 
