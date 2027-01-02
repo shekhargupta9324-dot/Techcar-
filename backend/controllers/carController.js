@@ -16,7 +16,7 @@ const EDITABLE_FIELDS = [
   'color',
 ];
 
-function pickCarFields(body) {
+export function pickCarFields(body = {}) {
   const data = {};
   for (const field of EDITABLE_FIELDS) {
     if (body[field] === undefined) continue;

@@ -6,7 +6,7 @@ const MAX_CONTENT_LEN = 5000;
 const MAX_TAGS = 8;
 const MAX_TAG_LEN = 30;
 
-function sanitizeTags(tags) {
+export function sanitizeTags(tags) {
   if (!Array.isArray(tags)) return [];
   return [...new Set(
     tags

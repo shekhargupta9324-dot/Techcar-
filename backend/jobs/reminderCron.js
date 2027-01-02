@@ -5,7 +5,7 @@ import sendEmail from '../utils/sendEmail.js';
 
 const TRIGGER_DAYS = new Set([30, 15, 7, 1]);
 
-function escapeHtml(value = '') {
+export function escapeHtml(value = '') {
   return String(value)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
