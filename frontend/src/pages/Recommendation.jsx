@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
+import { useTheme } from '../context/ThemeContext';
 import {
   Loader2,
   IndianRupee,
@@ -19,6 +20,9 @@ import {
   BatteryCharging,
   Leaf,
   Star,
+  Copy,
+  Check,
+  RotateCcw,
 } from 'lucide-react';
 
 const PURPOSES = [
@@ -40,16 +44,49 @@ const FUEL_TYPES = [
 
 const BUDGET_LEVELS = ['Low', 'Medium', 'High'];
 
+const DEFAULT_FORM = {
+  purpose: 'Family',
+  budget_range: 'Medium',
+  fuel_type: 'Petrol',
+  seatingCapacity: 5,
+};
+
 const Recommendation = () => {
-  const [formData, setFormData] = useState({
-    purpose: 'Family',
-    budget_range: 'Medium',
-    fuel_type: 'Petrol',
-    seatingCapacity: 5,
-  });
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
+  const [formData, setFormData] = useState(DEFAULT_FORM);
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [serviceError, setServiceError] = useState('');
+  const [copiedKey, setCopiedKey] = useState(null);
+  const [ringsReady, setRingsReady] = useState(false);
+
+  useEffect(() => {
+    if (results.length === 0) {
+      setRingsReady(false);
+      return;
+    }
+    const raf = requestAnimationFrame(() => setRingsReady(true));
+    return () => cancelAnimationFrame(raf);
+  }, [results]);
+
+  const handleCopyMatch = async (key, car) => {
+    const summary = `${car.brand} ${car.model} — ${Math.round(car.confidence_score || 0)}% match · ₹${(car.price_inr / 100000).toFixed(2)} L · ${car.fuel_type || formData.fuel_type} · ${car.segment || formData.purpose}`;
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopiedKey(key);
+      toast.success('Match summary copied.');
+      setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1800);
+    } catch {
+      toast.error('Could not copy summary.');
+    }
+  };
+
+  const handleReset = () => {
+    setFormData(DEFAULT_FORM);
+    setResults([]);
+    setServiceError('');
+  };
 
   const budgetIndex = Math.max(0, BUDGET_LEVELS.indexOf(formData.budget_range));
 
@@ -230,7 +267,21 @@ const Recommendation = () => {
         </div>
 
         <div className="lg:col-span-7 space-y-4">
-          <h2 className="font-heading text-lg font-bold text-ink">Recommended matches</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-heading text-lg font-bold text-ink">Recommended matches</h2>
+              {results.length > 0 && (
+                <p className="text-xs text-ink-secondary mt-0.5 tabular-nums">
+                  {results.length} matches for {formData.purpose} · {formData.budget_range} · {formData.fuel_type} · {formData.seatingCapacity} seats
+                </p>
+              )}
+            </div>
+            {(results.length > 0 || serviceError) && (
+              <button type="button" onClick={handleReset} className="btn-secondary py-1.5 px-3 text-xs">
+                <RotateCcw size={13} /> Reset
+              </button>
+            )}
+          </div>
 
           {results.length === 0 && !loading && serviceError && (
             <div role="alert" className="sheet p-8 border-danger/30 bg-danger-soft/40 space-y-2">
@@ -262,14 +313,21 @@ const Recommendation = () => {
           {results.map((car, index) => {
             const score = Math.round(car.confidence_score || 0);
             const circumference = 2 * Math.PI * 26;
-            const offset = circumference * (1 - score / 100);
+            const offset = circumference * (1 - (ringsReady ? score : 0) / 100);
             const rankLabel = index === 0 ? 'Best match' : index === 1 ? 'Runner up' : `Alternative #${index + 1}`;
             const rating = typeof car.rating === 'number' ? car.rating : parseFloat(car.rating) || 4.0;
-            const ringColor = index === 0 ? '#0f3d2e' : index === 1 ? '#15803d' : '#b96f00';
+            const ringColor =
+              index === 0
+                ? isDark ? '#72d6ab' : '#0f3d2e'
+                : index === 1
+                ? isDark ? '#4ade80' : '#15803d'
+                : isDark ? '#f5b041' : '#b96f00';
+            const key = `${car.brand}-${car.model}-${index}`;
+            const isCopied = copiedKey === key;
 
             return (
               <div
-                key={`${car.brand}-${car.model}-${index}`}
+                key={key}
                 style={{ '--delay': `${index * 65}ms` }}
                 className="sheet card-interactive overflow-hidden animate-rise"
               >
@@ -296,6 +354,7 @@ const Recommendation = () => {
                         strokeLinecap="round"
                         strokeDasharray={circumference}
                         strokeDashoffset={offset}
+                        style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -333,9 +392,19 @@ const Recommendation = () => {
                   </div>
                 </div>
 
-                <div className="p-4 sm:px-6 flex items-start gap-2.5 text-sm text-ink-secondary leading-relaxed">
-                  <Info size={16} className="mt-0.5 shrink-0 text-racing" />
-                  <p>{car.reasoning}</p>
+                <div className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5 text-sm text-ink-secondary leading-relaxed">
+                    <Info size={16} className="mt-0.5 shrink-0 text-racing" />
+                    <p>{car.reasoning}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyMatch(key, car)}
+                    className="btn-secondary py-1.5 px-3 text-xs shrink-0 w-fit"
+                  >
+                    {isCopied ? <Check size={13} className="text-ok" /> : <Copy size={13} />}
+                    {isCopied ? 'Copied' : 'Copy'}
+                  </button>
                 </div>
               </div>
             );
