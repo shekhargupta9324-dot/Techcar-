@@ -5,6 +5,7 @@ import { registerUser } from '../store/authSlice';
 import { toast } from 'react-toastify';
 import { User, Mail, Lock, Phone, MapPin, Eye, EyeOff, Loader2, AlertCircle, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
+import BrandMark from '../components/BrandMark';
 
 const getPasswordStrength = (p) => {
   if (!p) return { level: 0, label: '', barClass: '', textClass: '' };
@@ -97,16 +98,8 @@ const Register = () => {
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-canvas">
       <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-racing text-white p-12">
-        <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/10">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4 15.5V12l2.2-5.2A2 2 0 0 1 8.05 5.5h7.9a2 2 0 0 1 1.85 1.3L20 12v3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M3 15.5h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="7.5" cy="17.5" r="2" fill="currentColor" />
-              <circle cx="16.5" cy="17.5" r="2" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="font-heading text-xl font-bold tracking-tight">Techcar</span>
+        <Link to="/" className="w-fit">
+          <BrandMark light size="lg" />
         </Link>
 
         <div className="space-y-6 max-w-sm">

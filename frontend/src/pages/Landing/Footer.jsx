@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BrandMark from '../../components/BrandMark';
 
 const Footer = () => {
   return (
@@ -6,16 +7,8 @@ const Footer = () => {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/15">
           <div className="sm:col-span-2">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 15.5V12l2.2-5.2A2 2 0 0 1 8.05 5.5h7.9a2 2 0 0 1 1.85 1.3L20 12v3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M3 15.5h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  <circle cx="7.5" cy="17.5" r="2" fill="currentColor" />
-                  <circle cx="16.5" cy="17.5" r="2" fill="currentColor" />
-                </svg>
-              </span>
-              <span className="font-heading text-lg font-bold tracking-tight text-white">Techcar</span>
+            <Link to="/">
+              <BrandMark light />
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/65">
               Daylight garage workspace for vehicle documents, expiry alerts, service costs, and car recommendations.
