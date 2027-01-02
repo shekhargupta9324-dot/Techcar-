@@ -1,43 +1,42 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import os
 
-# Create placeholder modules if they don't exist yet to avoid startup crash
-import sys
-from pathlib import Path
+app = FastAPI(title="Techcar AI Microservice", version="1.0.0")
 
-app = FastAPI(title="IntelliCar AI Microservice", version="1.0.0")
+default_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5000"]
+extra_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+allowed_origins = list(dict.fromkeys(default_origins + extra_origins))
 
-# Setup CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # adjust in production
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 try:
     from routers import recommend, ocr, chatbot
-    # Include routers
+
     app.include_router(recommend.router, prefix="/api", tags=["Recommendations"])
     app.include_router(ocr.router, prefix="/api", tags=["OCR"])
     app.include_router(chatbot.router, prefix="/api", tags=["Chatbot"])
-except ImportError:
-    print("Routers not fully initialized yet. Creating stubs.")
+except ImportError as exc:
+    print(f"Routers unavailable: {exc}")
+
 
 @app.get("/", include_in_schema=False)
 def root():
-    return {"message": "IntelliCar AI Service is running. Use /docs for API documentation."}
+    return {"message": "Techcar AI service is running. See /docs for API docs."}
 
-@app.get("/docs", include_in_schema=False)
-def get_docs():
-    return {"message": "Go to /docs or /redoc for Swagger UI"}
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "healthy", "service": "IntelliCar AI"}
+    return {"status": "healthy", "service": "Techcar AI"}
+
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
