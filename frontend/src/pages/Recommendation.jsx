@@ -56,23 +56,34 @@ const Recommendation = () => {
     e.preventDefault();
     setLoading(true);
     setResults([]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const aiUrl = import.meta.env.VITE_AI_URL || 'https://ai-wa7z.onrender.com';
+      const aiUrl = import.meta.env.VITE_AI_URL || 'http://localhost:8000';
       const res = await fetch(`${aiUrl}/api/recommend`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
+        signal: controller.signal,
       });
+      if (!res.ok) {
+        throw new Error(`Recommendation service returned ${res.status}`);
+      }
       const data = await res.json();
-      if (data.recommendations) {
+      if (Array.isArray(data.recommendations) && data.recommendations.length > 0) {
         setResults(data.recommendations);
       } else {
         toast.info('No matching recommendations returned.');
       }
     } catch (err) {
       console.error(err);
-      toast.error('Could not reach the recommendation service.');
+      toast.error(
+        err.name === 'AbortError'
+          ? 'Recommendation service timed out.'
+          : 'Could not reach the recommendation service.'
+      );
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   };
