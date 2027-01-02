@@ -1,102 +1,140 @@
+import crypto from 'node:crypto';
 import Payment from '../models/Payment.js';
 import Car from '../models/Car.js';
 
-// @desc    Get all payments for a user (with optional type filter)
-// @route   GET /api/payments
-// @access  Private
-const getPayments = async (req, res) => {
+export const PAYMENT_TYPES = ['Service', 'Challan', 'Insurance', 'RoadTax', 'Other'];
+export const PAYMENT_STATUSES = ['completed', 'pending', 'failed'];
+
+export function validatePaymentInput(body = {}) {
+  const amount = Number(body.amount);
+  if (!Number.isFinite(amount) || amount < 0) {
+    return { error: 'Amount must be a non-negative number.' };
+  }
+  if (!PAYMENT_TYPES.includes(body.paymentType)) {
+    return { error: 'Invalid payment type.' };
+  }
+  const status = body.status || 'completed';
+  if (!PAYMENT_STATUSES.includes(status)) {
+    return { error: 'Invalid payment status.' };
+  }
+  const date = body.date ? new Date(body.date) : new Date();
+  if (Number.isNaN(date.getTime())) {
+    return { error: 'Invalid payment date.' };
+  }
+  return {
+    value: {
+      amount,
+      currency: typeof body.currency === 'string' && body.currency.trim() ? body.currency.trim().slice(0, 8) : 'INR',
+      paymentType: body.paymentType,
+      status,
+      note: typeof body.note === 'string' ? body.note.trim().slice(0, 300) : '',
+      date,
+    },
+  };
+}
+
+export const getPayments = async (req, res) => {
   try {
     const filter = { user: req.user._id };
-    if (req.query.type) filter.paymentType = req.query.type;
-    if (req.query.status) filter.status = req.query.status;
+    if (typeof req.query.type === 'string' && PAYMENT_TYPES.includes(req.query.type)) {
+      filter.paymentType = req.query.type;
+    }
+    if (typeof req.query.status === 'string' && PAYMENT_STATUSES.includes(req.query.status)) {
+      filter.status = req.query.status;
+    }
 
     const payments = await Payment.find(filter)
-                                  .populate('car', 'make model year registrationNumber')
-                                  .sort({ date: -1 });
-    res.json({ success: true, data: payments });
+      .populate('car', 'brand model year registrationNumber')
+      .sort({ date: -1 });
+    return res.json({ success: true, data: payments });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Get payments error:', error.message);
+    return res.status(500).json({ success: false, message: 'Unable to load payments.' });
   }
 };
 
-// @desc    Get payment stats / summary for a user
-// @route   GET /api/payments/stats
-// @access  Private
-const getPaymentStats = async (req, res) => {
+export const getPaymentStats = async (req, res) => {
   try {
     const payments = await Payment.find({ user: req.user._id });
-
     const totalSpent = payments.reduce((sum, p) => sum + p.amount, 0);
     const byType = {};
-    const TYPES = ['Service', 'Challan', 'Insurance', 'RoadTax', 'Other'];
-    TYPES.forEach(t => {
-      byType[t] = payments.filter(p => p.paymentType === t)
-                          .reduce((s, p) => s + p.amount, 0);
-    });
+    for (const type of PAYMENT_TYPES) {
+      byType[type] = payments
+        .filter((p) => p.paymentType === type)
+        .reduce((sum, p) => sum + p.amount, 0);
+    }
 
-    const thisMonth = new Date();
-    thisMonth.setDate(1); thisMonth.setHours(0, 0, 0, 0);
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
     const monthlySpent = payments
-      .filter(p => new Date(p.date) >= thisMonth)
-      .reduce((s, p) => s + p.amount, 0);
+      .filter((p) => new Date(p.date) >= monthStart)
+      .reduce((sum, p) => sum + p.amount, 0);
 
-    res.json({
+    return res.json({
       success: true,
-      data: { totalSpent, byType, monthlySpent, count: payments.length }
+      data: { totalSpent, byType, monthlySpent, count: payments.length },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Get payment stats error:', error.message);
+    return res.status(500).json({ success: false, message: 'Unable to load payment stats.' });
   }
 };
 
-// @desc    Add a payment record
-// @route   POST /api/payments
-// @access  Private
-const addPayment = async (req, res) => {
+export const addPayment = async (req, res) => {
   try {
-    const { carId, amount, currency, paymentType, status, transactionId, note, date } = req.body;
+    const { value, error } = validatePaymentInput(req.body);
+    if (error) {
+      return res.status(400).json({ success: false, message: error });
+    }
 
+    const { carId, transactionId } = req.body;
     if (carId) {
-      const car = await Car.findById(carId);
-      if (!car || car.user.toString() !== req.user._id.toString()) {
-        return res.status(401).json({ success: false, message: 'Not authorized for this car' });
+      const car = await Car.findOne({ _id: carId, user: req.user._id });
+      if (!car) {
+        return res.status(403).json({ success: false, message: 'Not authorized for this vehicle.' });
       }
     }
+
+    const txnId =
+      typeof transactionId === 'string' && transactionId.trim()
+        ? transactionId.trim().slice(0, 64)
+        : `TXN-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     const payment = await Payment.create({
       user: req.user._id,
       car: carId || null,
-      amount: parseFloat(amount),
-      currency: currency || 'INR',
-      paymentType,
-      status: status || 'completed',
-      transactionId: transactionId || `TXN-${Date.now()}`,
-      note: note || '',
-      date: date ? new Date(date) : new Date()
+      transactionId: txnId,
+      ...value,
     });
 
-    const populated = await payment.populate('car', 'make model year registrationNumber');
-    res.status(201).json({ success: true, data: populated });
+    const populated = await payment.populate('car', 'brand model year registrationNumber');
+    return res.status(201).json({ success: true, data: populated });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    if (error.name === 'CastError') {
+      return res.status(400).json({ success: false, message: 'Invalid vehicle id.' });
+    }
+    console.error('Add payment error:', error.message);
+    return res.status(500).json({ success: false, message: 'Unable to save payment.' });
   }
 };
 
-// @desc    Delete a payment record
-// @route   DELETE /api/payments/:id
-// @access  Private
-const deletePayment = async (req, res) => {
+export const deletePayment = async (req, res) => {
   try {
     const payment = await Payment.findById(req.params.id);
-    if (!payment) return res.status(404).json({ success: false, message: 'Payment not found' });
+    if (!payment) {
+      return res.status(404).json({ success: false, message: 'Payment not found.' });
+    }
     if (payment.user.toString() !== req.user._id.toString()) {
-      return res.status(401).json({ success: false, message: 'Not authorized' });
+      return res.status(403).json({ success: false, message: 'Not authorized.' });
     }
     await payment.deleteOne();
-    res.json({ success: true, message: 'Payment deleted' });
+    return res.json({ success: true, message: 'Payment deleted.' });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    if (error.name === 'CastError') {
+      return res.status(400).json({ success: false, message: 'Invalid payment id.' });
+    }
+    console.error('Delete payment error:', error.message);
+    return res.status(500).json({ success: false, message: 'Unable to delete payment.' });
   }
 };
-
-export { getPayments, getPaymentStats, addPayment, deletePayment };
