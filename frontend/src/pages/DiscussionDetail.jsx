@@ -66,6 +66,15 @@ const DiscussionDetail = () => {
     };
   }, [id, fetchThread]);
 
+  useEffect(() => {
+    if (!showResolveModal) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowResolveModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showResolveModal]);
+
   const handleAddReply = async (e) => {
     e.preventDefault();
     if (!replyContent.trim()) return;
