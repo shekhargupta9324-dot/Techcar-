@@ -77,7 +77,11 @@ const Profile = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const dataToUpdate = { ...formData };
+      const dataToUpdate = {
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+      };
       if (newPassword) {
         if (newPassword.length < MIN_PW_LENGTH) {
           toast.error(`Password must be at least ${MIN_PW_LENGTH} characters.`);
@@ -95,6 +99,7 @@ const Profile = () => {
           return;
         }
         dataToUpdate.password = newPassword;
+        dataToUpdate.currentPassword = currentPassword;
       }
 
       const resultAction = await dispatch(updateProfile(dataToUpdate));
