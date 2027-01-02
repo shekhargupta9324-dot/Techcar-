@@ -50,6 +50,9 @@ export const updateProfile = createAsyncThunk('auth/updateProfile', async (userD
     try {
         const res = await api.put('/auth/profile', userData);
         if (res.data.success) {
+            if (res.data.data?.token) {
+                localStorage.setItem('token', res.data.data.token);
+            }
             return res.data.data;
         }
         return rejectWithValue('Update failed');
@@ -95,6 +98,9 @@ const authSlice = createSlice({
                 state.user = action.payload;
             })
             .addCase(updateProfile.fulfilled, (state, action) => {
+                if (action.payload?.token) {
+                    state.token = action.payload.token;
+                }
                 state.user = action.payload;
             });
     },
