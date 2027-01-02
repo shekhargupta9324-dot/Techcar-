@@ -1,37 +1,48 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import multer from 'multer';
-import path from 'path';
-import os from 'os';
 
-// Configure multer storage
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    // Save to local uploads folder
-    cb(null, 'uploads/');
-  },
-  filename(req, file, cb) {
-    cb(null, `${file.fieldname}-${Date.now()}${path.extname(file.originalname)}`);
-  }
-});
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-// Check file type
-function checkFileType(file, cb) {
-  const filetypes = /jpeg|jpg|png|pdf/;
-  const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = filetypes.test(file.mimetype);
+export const UPLOAD_DIR = path.resolve(__dirname, '..', 'uploads');
+const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
-  if (extname && mimetype) {
-    return cb(null, true);
-  } else {
-    cb('Images and PDFs only!');
-  }
+const ALLOWED_MIME_BY_EXT = new Map([
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+  ['.png', 'image/png'],
+  ['.pdf', 'application/pdf'],
+]);
+
+export function isAllowedUpload(originalname = '', mimetype = '') {
+  const ext = path.extname(String(originalname)).toLowerCase();
+  const expectedMime = ALLOWED_MIME_BY_EXT.get(ext);
+  return Boolean(expectedMime && expectedMime === String(mimetype).toLowerCase());
 }
+
+const storage = multer.diskStorage({
+  destination(_req, _file, cb) {
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+    cb(null, UPLOAD_DIR);
+  },
+  filename(_req, file, cb) {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${file.fieldname}-${crypto.randomUUID()}${ext}`);
+  },
+});
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5000000 }, // 5 MB
-  fileFilter: function (req, file, cb) {
-    checkFileType(file, cb);
-  }
+  limits: { fileSize: MAX_FILE_SIZE_BYTES },
+  fileFilter(_req, file, cb) {
+    if (isAllowedUpload(file.originalname, file.mimetype)) {
+      return cb(null, true);
+    }
+    return cb(new Error('Only JPG, PNG, and PDF files are allowed.'));
+  },
 });
 
 export default upload;
