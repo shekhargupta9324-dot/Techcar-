@@ -19,6 +19,7 @@ const Documents = () => {
   const [file, setFile] = useState(null);
   const [docType, setDocType] = useState('RC');
   const [viewDoc, setViewDoc] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [reminderDoc, setReminderDoc] = useState(null);
   const [reminderDate, setReminderDate] = useState('');
   const [reminding, setReminding] = useState(false);
@@ -44,17 +45,30 @@ const Documents = () => {
     Promise.all([fetchCars(), fetchReminders()]).finally(() => setLoading(false));
   }, []);
 
+  const closePreview = () => {
+    setViewDoc((prev) => {
+      if (prev?.isBlob && prev.src) URL.revokeObjectURL(prev.src);
+      return null;
+    });
+  };
+
   useEffect(() => {
     if (!viewDoc && !reminderDoc) return;
     const onKey = (e) => {
       if (e.key === 'Escape') {
-        setViewDoc(null);
+        closePreview();
         setReminderDoc(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [viewDoc, reminderDoc]);
+
+  useEffect(() => {
+    return () => {
+      if (viewDoc?.isBlob && viewDoc.src) URL.revokeObjectURL(viewDoc.src);
+    };
+  }, [viewDoc]);
 
   const fetchReminders = async () => {
     try {
@@ -112,11 +126,33 @@ const Documents = () => {
     }
   };
 
-  const getFullDocUrl = (url) => {
-    if (!url) return '';
-    if (url.startsWith('http')) return url;
-    const baseUrl = api.defaults.baseURL ? api.defaults.baseURL.replace('/api', '') : 'http://localhost:5000';
-    return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+  const handleOpenPreview = async (url) => {
+    if (!url) return;
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      const isImage =
+        Boolean(url.toLowerCase().match(/\.(jpeg|jpg|png|gif|webp)(\?.*)?$/)) ||
+        url.includes('placehold.co');
+      setViewDoc({ src: url, isImage, isBlob: false });
+      return;
+    }
+
+    const filePath = url.startsWith('/uploads/')
+      ? `/documents/file/${url.split('/').pop()}`
+      : url.replace(/^\/api/, '');
+
+    setPreviewLoading(true);
+    try {
+      const res = await api.get(filePath, { responseType: 'blob' });
+      const blobUrl = URL.createObjectURL(res.data);
+      const isImage =
+        res.data.type.startsWith('image/') ||
+        Boolean(url.toLowerCase().match(/\.(jpeg|jpg|png|gif|webp)(\?.*)?$/));
+      setViewDoc({ src: blobUrl, isImage, isBlob: true });
+    } catch {
+      toast.error('Could not load document preview.');
+    } finally {
+      setPreviewLoading(false);
+    }
   };
 
   const handleSetReminder = async (e) => {
@@ -329,7 +365,8 @@ const Documents = () => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setViewDoc(doc.fileUrl)}
+                        disabled={previewLoading}
+                        onClick={() => handleOpenPreview(doc.fileUrl)}
                         className="btn-secondary py-1.5 px-3 text-xs"
                       >
                         View
@@ -357,7 +394,7 @@ const Documents = () => {
           aria-modal="true"
           aria-label="Document preview"
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 backdrop-blur-sm p-4"
-          onClick={() => setViewDoc(null)}
+          onClick={closePreview}
         >
           <div
             className="sheet w-full max-w-4xl h-[80vh] flex flex-col p-3 shadow-lift"
@@ -368,17 +405,17 @@ const Documents = () => {
               <button
                 type="button"
                 aria-label="Close preview"
-                onClick={() => setViewDoc(null)}
+                onClick={closePreview}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-secondary hover:bg-paper-muted hover:text-ink"
               >
                 <X size={16} />
               </button>
             </div>
             <div className="flex-1 rounded-lg bg-canvas overflow-hidden flex items-center justify-center">
-              {viewDoc.toLowerCase().match(/\.(jpeg|jpg|png|gif|webp)(\?.*)?$/) || viewDoc.includes('placehold.co') ? (
-                <img src={getFullDocUrl(viewDoc)} alt="Uploaded document preview" className="max-h-full max-w-full object-contain" />
+              {viewDoc.isImage ? (
+                <img src={viewDoc.src} alt="Uploaded document preview" className="max-h-full max-w-full object-contain" />
               ) : (
-                <iframe src={getFullDocUrl(viewDoc)} className="h-full w-full bg-white" title="Document preview" />
+                <iframe src={viewDoc.src} className="h-full w-full bg-white" title="Document preview" />
               )}
             </div>
           </div>

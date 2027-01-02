@@ -1,8 +1,16 @@
 import express from 'express';
-const router = express.Router();
-import { uploadDocument, getDocuments, deleteDocument } from '../controllers/documentController.js';
+import {
+  uploadDocument,
+  getDocuments,
+  getDocumentFile,
+  deleteDocument,
+} from '../controllers/documentController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import upload from '../middleware/uploadMiddleware.js';
+
+const router = express.Router();
+
+router.get('/file/:filename', protect, getDocumentFile);
 
 router.route('/:carId')
   .get(protect, getDocuments)
