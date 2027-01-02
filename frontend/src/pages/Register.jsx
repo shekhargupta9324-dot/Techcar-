@@ -45,7 +45,7 @@ const Register = () => {
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) e.email = 'Enter a valid email address.';
 
     if (!formData.password) e.password = 'Password is required.';
-    else if (formData.password.length < 6) e.password = 'Use at least 6 characters.';
+    else if (formData.password.length < 8) e.password = 'Use at least 8 characters.';
     else if (!/[A-Z]/.test(formData.password)) e.password = 'Include at least one uppercase letter.';
     else if (!/[0-9]/.test(formData.password)) e.password = 'Include at least one number.';
 
@@ -197,7 +197,7 @@ const Register = () => {
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="new-password"
                       className={`input-field pl-10 pr-10 ${errors.password ? 'border-danger focus:border-danger focus:ring-danger/15' : ''}`}
-                      placeholder="6+ chars, A-Z, 0-9"
+                      placeholder="8+ chars, A-Z, 0-9"
                       value={formData.password}
                       onChange={handleChange}
                     />
