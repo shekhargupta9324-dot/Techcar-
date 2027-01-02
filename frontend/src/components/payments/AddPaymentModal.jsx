@@ -3,6 +3,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
+import ModalPortal from '../ModalPortal';
 
 const AddPaymentModal = ({
   types,
@@ -14,17 +15,18 @@ const AddPaymentModal = ({
   onSubmit,
   onClose,
 }) => (
-  <div
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="add-payment-title"
-    className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
-    onClick={onClose}
-  >
+  <ModalPortal>
     <div
-      className="sheet w-full max-w-lg shadow-lift overflow-hidden animate-modal"
-      onClick={(e) => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-payment-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
+      onClick={onClose}
     >
+      <div
+        className="sheet w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-lift animate-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
       <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-paper-muted/50">
         <div>
           <h2 id="add-payment-title" className="font-heading text-lg font-bold text-ink">
@@ -162,6 +164,7 @@ const AddPaymentModal = ({
       </form>
     </div>
   </div>
+  </ModalPortal>
 );
 
 export default AddPaymentModal;

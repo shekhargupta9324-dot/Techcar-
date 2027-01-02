@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import api from '../api';
-import { Loader2, Plus, Trash2, Car, X } from 'lucide-react';
+import { Loader2, Plus, Trash2, Car } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { validateCarForm } from '../utils/validation';
+import ModalPortal from '../components/ModalPortal';
 
 const MyCars = () => {
   const [cars, setCars] = useState([]);
@@ -97,21 +98,11 @@ const MyCars = () => {
             Manage registered vehicles linked to your document vault and expense ledger.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowForm((prev) => !prev)}
-          className={showForm ? 'btn-secondary' : 'btn-primary'}
-        >
-          {showForm ? (
-            <>
-              <X size={16} /> Cancel
-            </>
-          ) : (
-            <>
-              <Plus size={16} /> Add vehicle
-            </>
-          )}
-        </button>
+        {!showForm && (
+          <button type="button" onClick={() => setShowForm(true)} className="btn-primary">
+            <Plus size={16} /> Add vehicle
+          </button>
+        )}
       </div>
 
       {showForm && (
@@ -230,41 +221,43 @@ const MyCars = () => {
       )}
 
       {vehicleToDelete && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-car-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
-          onClick={() => setVehicleToDelete(null)}
-        >
+        <ModalPortal>
           <div
-            className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift animate-modal"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-car-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
+            onClick={() => setVehicleToDelete(null)}
           >
-            <h2 id="delete-car-title" className="font-heading text-xl font-bold text-ink mb-2">
-              Delete vehicle?
-            </h2>
-            <p className="text-sm text-ink-secondary leading-relaxed mb-6">
-              Are you sure you want to remove{' '}
-              <strong className="text-ink">
-                {vehicleToDelete.brand} {vehicleToDelete.model}
-              </strong>{' '}
-              ({vehicleToDelete.registrationNumber})? This will also delete its stored documents.
-            </p>
-            <div className="flex justify-end gap-2.5">
-              <button type="button" onClick={() => setVehicleToDelete(null)} className="btn-secondary">
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmDelete}
-                className="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 font-heading text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                Delete vehicle
-              </button>
+            <div
+              className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift animate-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 id="delete-car-title" className="font-heading text-xl font-bold text-ink mb-2">
+                Delete vehicle?
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed mb-6">
+                Are you sure you want to remove{' '}
+                <strong className="text-ink">
+                  {vehicleToDelete.brand} {vehicleToDelete.model}
+                </strong>{' '}
+                ({vehicleToDelete.registrationNumber})? This will also delete its stored documents.
+              </p>
+              <div className="flex justify-end gap-2.5">
+                <button type="button" onClick={() => setVehicleToDelete(null)} className="btn-secondary">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmDelete}
+                  className="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 font-heading text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  Delete vehicle
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

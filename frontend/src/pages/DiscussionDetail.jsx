@@ -15,6 +15,7 @@ import {
 import { toast } from 'react-toastify';
 import { io } from 'socket.io-client';
 import { useSelector } from 'react-redux';
+import ModalPortal from '../components/ModalPortal';
 
 const DiscussionDetail = () => {
   const { id } = useParams();
@@ -232,6 +233,8 @@ const DiscussionDetail = () => {
         ) : (
           <form onSubmit={handleAddReply} className="space-y-4">
             <textarea
+              id="reply-content"
+              name="replyContent"
               aria-label="Write your reply"
               className="input-field min-h-[110px] resize-y"
               placeholder="Write your advice or reply here..."
@@ -250,44 +253,46 @@ const DiscussionDetail = () => {
       </div>
 
       {showResolveModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
-          onClick={() => setShowResolveModal(false)}
-        >
-          <div className="sheet w-full max-w-md p-6 shadow-lift animate-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between mb-3">
-              <div className="flex items-center gap-2.5 text-ok">
-                <AlertTriangle size={20} />
-                <h3 className="font-heading text-lg font-bold text-ink">Mark as solved?</h3>
+        <ModalPortal>
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
+            onClick={() => setShowResolveModal(false)}
+          >
+            <div className="sheet w-full max-w-md p-6 shadow-lift animate-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2.5 text-ok">
+                  <AlertTriangle size={20} />
+                  <h3 className="font-heading text-lg font-bold text-ink">Mark as solved?</h3>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close dialog"
+                  onClick={() => setShowResolveModal(false)}
+                  className="text-ink-muted hover:text-ink"
+                >
+                  <X size={18} />
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label="Close dialog"
-                onClick={() => setShowResolveModal(false)}
-                className="text-ink-muted hover:text-ink"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <p className="text-sm text-ink-secondary mb-6 leading-relaxed">
-              This closes the thread permanently and prevents further replies.
-            </p>
-            <div className="flex justify-end gap-2.5">
-              <button type="button" onClick={() => setShowResolveModal(false)} className="btn-secondary">
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmResolve}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-ok px-4 py-2 font-heading text-sm font-semibold text-white hover:opacity-90"
-              >
-                <CheckCircle size={15} /> Mark solved
-              </button>
+              <p className="text-sm text-ink-secondary mb-6 leading-relaxed">
+                This closes the thread permanently and prevents further replies.
+              </p>
+              <div className="flex justify-end gap-2.5">
+                <button type="button" onClick={() => setShowResolveModal(false)} className="btn-secondary">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmResolve}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-ok px-4 py-2 font-heading text-sm font-semibold text-white hover:opacity-90"
+                >
+                  <CheckCircle size={15} /> Mark solved
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

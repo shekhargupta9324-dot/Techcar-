@@ -4,6 +4,7 @@ import api from '../api';
 import { FileText, Upload, Calendar, Bell, X, Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { validateDocumentFile } from '../utils/validation';
+import ModalPortal from '../components/ModalPortal';
 
 const STATUS_STYLE = {
   valid: 'bg-ok-soft text-ok',
@@ -411,80 +412,84 @@ const Documents = () => {
       )}
 
       {viewDoc && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Document preview"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 backdrop-blur-sm p-4 animate-backdrop"
-          onClick={closePreview}
-        >
+        <ModalPortal>
           <div
-            className="sheet w-full max-w-4xl h-[80vh] flex flex-col p-3 shadow-lift animate-modal"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Document preview"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 backdrop-blur-sm p-4 animate-backdrop"
+            onClick={closePreview}
           >
-            <div className="flex items-center justify-between px-2 pb-3 border-b border-line mb-3">
-              <span className="font-heading text-sm font-bold text-ink">Document preview</span>
-              <button
-                type="button"
-                aria-label="Close preview"
-                onClick={closePreview}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-secondary hover:bg-paper-muted hover:text-ink"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="flex-1 rounded-lg bg-canvas overflow-hidden flex items-center justify-center">
-              {viewDoc.isImage ? (
-                <img src={viewDoc.src} alt="Uploaded document preview" className="max-h-full max-w-full object-contain" />
-              ) : (
-                <iframe src={viewDoc.src} className="h-full w-full bg-white" title="Document preview" />
-              )}
+            <div
+              className="sheet w-full max-w-4xl h-[85vh] flex flex-col p-3 shadow-lift animate-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between px-2 pb-3 border-b border-line mb-3">
+                <span className="font-heading text-sm font-bold text-ink">Document preview</span>
+                <button
+                  type="button"
+                  aria-label="Close preview"
+                  onClick={closePreview}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-secondary hover:bg-paper-muted hover:text-ink"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="flex-1 rounded-lg bg-canvas overflow-hidden flex items-center justify-center">
+                {viewDoc.isImage ? (
+                  <img src={viewDoc.src} alt="Uploaded document preview" className="max-h-full max-w-full object-contain" />
+                ) : (
+                  <iframe src={viewDoc.src} className="h-full w-full bg-white" title="Document preview" />
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {reminderDoc && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="reminder-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
-          onClick={() => setReminderDoc(null)}
-        >
+        <ModalPortal>
           <div
-            className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift animate-modal"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reminder-modal-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
+            onClick={() => setReminderDoc(null)}
           >
-            <h2 id="reminder-modal-title" className="font-heading text-xl font-bold text-ink mb-2">
-              Set reminder: {reminderDoc.docType}
-            </h2>
-            <p className="text-sm text-ink-secondary mb-5">
-              Choose when to be alerted before expiry on {new Date(reminderDoc.expiryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.
-            </p>
-            <form onSubmit={handleSetReminder} className="space-y-4">
-              <div>
-                <label htmlFor="reminder-date" className="field-label">Reminder date</label>
-                <input
-                  id="reminder-date"
-                  type="date"
-                  className="input-field"
-                  value={reminderDate}
-                  onChange={(e) => setReminderDate(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="flex justify-end gap-2.5 pt-2">
-                <button type="button" onClick={() => setReminderDoc(null)} className="btn-secondary">
-                  Cancel
-                </button>
-                <button type="submit" disabled={reminding} className="btn-primary">
-                  {reminding ? 'Saving...' : 'Set reminder'}
-                </button>
-              </div>
-            </form>
+            <div
+              className="sheet p-6 sm:p-7 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-lift animate-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 id="reminder-modal-title" className="font-heading text-xl font-bold text-ink mb-2">
+                Set reminder: {reminderDoc.docType}
+              </h2>
+              <p className="text-sm text-ink-secondary mb-5">
+                Choose when to be alerted before expiry on {new Date(reminderDoc.expiryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}.
+              </p>
+              <form onSubmit={handleSetReminder} className="space-y-4">
+                <div>
+                  <label htmlFor="reminder-date" className="field-label">Reminder date</label>
+                  <input
+                    id="reminder-date"
+                    type="date"
+                    className="input-field"
+                    value={reminderDate}
+                    onChange={(e) => setReminderDate(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="flex justify-end gap-2.5 pt-2">
+                  <button type="button" onClick={() => setReminderDoc(null)} className="btn-secondary">
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={reminding} className="btn-primary">
+                    {reminding ? 'Saving...' : 'Set reminder'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );
