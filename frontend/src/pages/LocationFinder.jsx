@@ -92,7 +92,7 @@ const LocationFinder = () => {
           <a
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${params.type} near ${params.pincode}`)}`}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="btn-primary"
           >
             <Search size={16} /> Search on Google Maps
@@ -129,14 +129,18 @@ const LocationFinder = () => {
               </div>
 
               <div className="flex items-center justify-between border-t border-line pt-4">
-                <span className="inline-flex items-center gap-1 rounded-md bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-signal tabular-nums">
-                  <Star size={12} className="fill-amber-signal text-amber-signal" />
-                  {loc.rating || 'N/A'} ({loc.user_ratings_total || 0})
-                </span>
+                {loc.rating ? (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-signal tabular-nums">
+                    <Star size={12} className="fill-amber-signal text-amber-signal" />
+                    {loc.rating} ({loc.user_ratings_total || 0})
+                  </span>
+                ) : (
+                  <span className="text-xs font-medium text-ink-muted">OpenStreetMap listing</span>
+                )}
                 <a
                   href={loc.maps_link}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="btn-secondary py-1.5 px-3 text-xs"
                 >
                   <Navigation size={13} /> Navigate
