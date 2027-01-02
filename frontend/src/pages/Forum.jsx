@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import {
@@ -8,6 +8,7 @@ import {
   User as UserIcon,
   Calendar,
   CheckCircle,
+  Search,
   X,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -19,6 +20,30 @@ const Forum = () => {
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ title: '', content: '', tags: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+
+  const statusCounts = useMemo(() => {
+    const solved = posts.filter((p) => p.isResolved).length;
+    return { all: posts.length, open: posts.length - solved, solved };
+  }, [posts]);
+
+  const filteredPosts = useMemo(() => {
+    let list = posts;
+    if (statusFilter === 'solved') list = list.filter((p) => p.isResolved);
+    else if (statusFilter === 'open') list = list.filter((p) => !p.isResolved);
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase();
+      list = list.filter(
+        (p) =>
+          (p.title && p.title.toLowerCase().includes(q)) ||
+          (p.content && p.content.toLowerCase().includes(q)) ||
+          (p.author?.name && p.author.name.toLowerCase().includes(q)) ||
+          (Array.isArray(p.tags) && p.tags.some((t) => t.toLowerCase().includes(q)))
+      );
+    }
+    return list;
+  }, [posts, statusFilter, searchTerm]);
 
   useEffect(() => {
     fetchPosts();
@@ -166,6 +191,49 @@ const Forum = () => {
         </div>
       )}
 
+      {posts.length > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div className="relative flex-1 max-w-sm">
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
+            <input
+              type="text"
+              aria-label="Search discussions"
+              placeholder="Search title, tag, or author..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="input-field pl-10"
+            />
+          </div>
+          <div className="flex items-center gap-1.5" role="group" aria-label="Filter discussions by status">
+            {[
+              { key: 'all', label: 'All' },
+              { key: 'open', label: 'Open' },
+              { key: 'solved', label: 'Solved' },
+            ].map((tab) => {
+              const active = statusFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(tab.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors tabular-nums ${
+                    active
+                      ? 'border-racing bg-racing text-white'
+                      : 'border-line bg-paper text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {tab.label}
+                  <span className={active ? 'text-white/80' : 'text-ink-muted'}>
+                    {statusCounts[tab.key]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {posts.length === 0 ? (
         <div className="sheet p-12 text-center flex flex-col items-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-racing-soft text-racing">
@@ -179,9 +247,23 @@ const Forum = () => {
             </button>
           )}
         </div>
+      ) : filteredPosts.length === 0 ? (
+        <div className="sheet p-10 text-center space-y-2">
+          <p className="text-sm text-ink-secondary">No discussions match your search or filter.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchTerm('');
+              setStatusFilter('all');
+            }}
+            className="text-sm font-semibold text-racing hover:underline underline-offset-4"
+          >
+            Clear filters
+          </button>
+        </div>
       ) : (
         <div className="space-y-4">
-          {posts.map((post) => (
+          {filteredPosts.map((post) => (
             <Link key={post._id} to={`/forum/${post._id}`} className="block group">
               <div className="sheet p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-racing/40">
                 <div className="min-w-0 flex-1">

@@ -56,8 +56,8 @@ IntelliCar is a full-stack, production-ready system. It leverages artificial int
 - [Cloudinary](https://cloudinary.com/) Account
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/shekhargupta9324-dot/Intellicar.git
-cd Intellicar
+git clone https://github.com/shekhargupta9324-dot/Techcar-.git
+cd Techcar-
 ```
 ### 2. Setup the Backend
 ```bash
@@ -92,7 +92,7 @@ py -m uvicorn main:app --reload
 ---
 
 ## 🔐 Environment Variables
-You need to configure the following environment variables to run the project. Use the provided `.env.example` file in the `backend` directory as a template.
+You need to configure the following environment variables to run the project. Use the provided `.env.example` file in the repository root as a template.
 ### Backend (`backend/.env`)
 ```env
 # Server

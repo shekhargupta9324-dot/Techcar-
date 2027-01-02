@@ -4,7 +4,7 @@ import {
   IndianRupee,
   Plus,
   Trash2,
-  Filter,
+  Download,
   TrendingUp,
   CreditCard,
   ShieldCheck,
@@ -53,6 +53,12 @@ const TYPES = ['Service', 'Challan', 'Insurance', 'RoadTax', 'Other'];
 const formatCurrency = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 
+const escapeCsvCell = (value) => {
+  const str = String(value ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+};
+
 const PaymentTracker = () => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -62,6 +68,8 @@ const PaymentTracker = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [filterType, setFilterType] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [sortBy, setSortBy] = useState('newest');
   const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState({
     carId: '',
@@ -138,6 +146,7 @@ const PaymentTracker = () => {
   const filteredPayments = useMemo(() => {
     let list = payments;
     if (filterType) list = list.filter((p) => p.paymentType === filterType);
+    if (statusFilter) list = list.filter((p) => p.status === statusFilter);
     if (searchTerm) {
       const q = searchTerm.toLowerCase();
       list = list.filter(
@@ -148,8 +157,52 @@ const PaymentTracker = () => {
           (p.car && `${p.car.brand || p.car.make || ''} ${p.car.model || ''}`.toLowerCase().includes(q))
       );
     }
-    return list;
-  }, [payments, filterType, searchTerm]);
+    const sorted = [...list];
+    sorted.sort((a, b) => {
+      if (sortBy === 'oldest') return new Date(a.date) - new Date(b.date);
+      if (sortBy === 'highest') return Number(b.amount || 0) - Number(a.amount || 0);
+      if (sortBy === 'lowest') return Number(a.amount || 0) - Number(b.amount || 0);
+      return new Date(b.date) - new Date(a.date);
+    });
+    return sorted;
+  }, [payments, filterType, statusFilter, searchTerm, sortBy]);
+
+  const hasActiveFilters = Boolean(filterType || statusFilter || searchTerm);
+
+  const handleExportCsv = () => {
+    if (filteredPayments.length === 0) {
+      toast.info('No payment records to export.');
+      return;
+    }
+    const headers = ['Date', 'Type', 'Vehicle', 'Registration', 'Amount (INR)', 'Status', 'Transaction ID', 'Note'];
+    const rows = filteredPayments.map((p) => {
+      const carLabel = p.car ? `${p.car.brand || p.car.make || ''} ${p.car.model || ''}`.trim() : '';
+      const dateStr = p.date ? new Date(p.date).toISOString().split('T')[0] : '';
+      return [
+        dateStr,
+        p.paymentType || '',
+        carLabel,
+        p.car?.registrationNumber || '',
+        Number(p.amount || 0),
+        p.status || '',
+        p.transactionId || '',
+        p.note || '',
+      ]
+        .map(escapeCsvCell)
+        .join(',');
+    });
+    const csv = [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `techcar-expenses-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${filteredPayments.length} payment${filteredPayments.length !== 1 ? 's' : ''} to CSV.`);
+  };
 
   const pieData = useMemo(() => {
     if (!stats) return [];
@@ -206,9 +259,19 @@ const PaymentTracker = () => {
             Log service bills, insurance renewals, challans, and road tax across your fleet.
           </p>
         </div>
-        <button type="button" onClick={() => setShowForm(true)} className="btn-primary shrink-0">
-          <Plus size={16} /> Add payment
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredPayments.length === 0}
+            className="btn-secondary disabled:opacity-50"
+          >
+            <Download size={16} /> Export CSV
+          </button>
+          <button type="button" onClick={() => setShowForm(true)} className="btn-primary">
+            <Plus size={16} /> Add payment
+          </button>
+        </div>
       </div>
 
       {stats && (
@@ -217,7 +280,11 @@ const PaymentTracker = () => {
             { label: 'Total spent', value: formatCurrency(stats.totalSpent), icon: TrendingUp },
             { label: 'This month', value: formatCurrency(stats.monthlySpent), icon: Calendar },
             { label: 'Transactions', value: stats.count, icon: CreditCard },
-            { label: 'Active categories', value: TYPES.filter((t) => stats.byType[t] > 0).length, icon: Filter },
+            {
+              label: 'Avg / transaction',
+              value: formatCurrency(stats.count > 0 ? Math.round(stats.totalSpent / stats.count) : 0),
+              icon: IndianRupee,
+            },
           ].map((item) => {
             const StatIcon = item.icon;
             return (
@@ -312,18 +379,46 @@ const PaymentTracker = () => {
         </div>
       )}
 
-      {/* Search + filter */}
-      <div className="flex flex-col md:flex-row gap-3 mb-4">
-        <div className="relative flex-1 max-w-sm">
-          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <input
-            type="text"
-            aria-label="Search payments"
-            placeholder="Search note, vehicle, or TXN..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="input-field pl-10"
-          />
+      {/* Search + filter + sort */}
+      <div className="space-y-3 mb-4">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1 max-w-sm">
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
+            <input
+              type="text"
+              aria-label="Search payments"
+              placeholder="Search note, vehicle, or TXN..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="input-field pl-10"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 sm:ml-auto">
+            <select
+              aria-label="Filter by status"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="input-field w-auto py-2 text-xs font-medium"
+            >
+              <option value="">All statuses</option>
+              <option value="completed">Completed</option>
+              <option value="pending">Pending</option>
+              <option value="failed">Failed</option>
+            </select>
+
+            <select
+              aria-label="Sort payments"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="input-field w-auto py-2 text-xs font-medium"
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="highest">Highest amount</option>
+              <option value="lowest">Lowest amount</option>
+            </select>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -383,13 +478,27 @@ const PaymentTracker = () => {
                   <td colSpan={7} className="py-14 text-center">
                     <IndianRupee size={24} className="mx-auto text-ink-muted mb-2" />
                     <p className="text-ink-secondary text-sm mb-3">No payment records match your filter.</p>
-                    <button
-                      type="button"
-                      onClick={() => setShowForm(true)}
-                      className="text-sm font-semibold text-racing hover:underline underline-offset-4"
-                    >
-                      Add your first payment
-                    </button>
+                    {hasActiveFilters ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFilterType('');
+                          setStatusFilter('');
+                          setSearchTerm('');
+                        }}
+                        className="text-sm font-semibold text-racing hover:underline underline-offset-4"
+                      >
+                        Clear filters
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowForm(true)}
+                        className="text-sm font-semibold text-racing hover:underline underline-offset-4"
+                      >
+                        Add your first payment
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (

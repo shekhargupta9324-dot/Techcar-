@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   X,
+  Search,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import ThemeToggle from './ThemeToggle';
@@ -81,7 +82,7 @@ const sidebarLinkClass = ({ isActive }) =>
       : 'text-white/75 hover:bg-white/10 hover:text-white'
   }`;
 
-const SidebarContent = ({ user, initials, onClose, onLogout }) => (
+const SidebarContent = ({ user, initials, onClose, onLogout, onOpenSearch }) => (
   <div className="flex h-full flex-col bg-racing-deep text-white">
     <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
       <Link to="/" onClick={onClose}>
@@ -100,7 +101,25 @@ const SidebarContent = ({ user, initials, onClose, onLogout }) => (
       </div>
     </div>
 
-    <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+    <div className="px-3 pt-4">
+      <button
+        type="button"
+        onClick={() => {
+          onClose();
+          onOpenSearch?.();
+        }}
+        className="flex w-full items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs text-white/80 hover:bg-white/15 hover:text-white transition-colors"
+      >
+        <span className="inline-flex items-center gap-2">
+          <Search size={14} /> Quick jump...
+        </span>
+        <kbd className="rounded border border-white/20 px-1.5 py-0.5 font-mono text-[10px] text-white/70">
+          Ctrl K
+        </kbd>
+      </button>
+    </div>
+
+    <nav aria-label="Workspace navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
       {NAV_GROUPS.map((group) => (
         <div key={group.label}>
           <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-white/45 uppercase">
@@ -144,7 +163,7 @@ const SidebarContent = ({ user, initials, onClose, onLogout }) => (
   </div>
 );
 
-const Navbar = ({ useSidebar = false }) => {
+const Navbar = ({ useSidebar = false, onOpenSearch }) => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -184,6 +203,7 @@ const Navbar = ({ useSidebar = false }) => {
             initials={initials}
             onClose={() => setMenuOpen(false)}
             onLogout={handleLogout}
+            onOpenSearch={onOpenSearch}
           />
         </aside>
 
@@ -193,6 +213,14 @@ const Navbar = ({ useSidebar = false }) => {
             <BrandMark />
           </Link>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Open quick jump"
+              onClick={onOpenSearch}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-paper text-ink-secondary hover:text-ink"
+            >
+              <Search size={16} />
+            </button>
             <ThemeToggle compact />
             <button
               type="button"
@@ -216,6 +244,7 @@ const Navbar = ({ useSidebar = false }) => {
                 initials={initials}
                 onClose={() => setMenuOpen(false)}
                 onLogout={handleLogout}
+                onOpenSearch={onOpenSearch}
               />
             </div>
           </div>

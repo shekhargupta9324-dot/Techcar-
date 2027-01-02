@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { FileText, Upload, Calendar, Bell, X, Loader2 } from 'lucide-react';
@@ -23,6 +23,22 @@ const Documents = () => {
   const [reminderDate, setReminderDate] = useState('');
   const [reminding, setReminding] = useState(false);
   const [reminders, setReminders] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('all');
+
+  const statusCounts = useMemo(() => {
+    const counts = { all: documents.length, valid: 0, expiring_soon: 0, expired: 0 };
+    documents.forEach((doc) => {
+      if (doc.status === 'valid') counts.valid += 1;
+      else if (doc.status === 'expiring_soon') counts.expiring_soon += 1;
+      else if (doc.status === 'expired') counts.expired += 1;
+    });
+    return counts;
+  }, [documents]);
+
+  const filteredDocuments = useMemo(() => {
+    if (statusFilter === 'all') return documents;
+    return documents.filter((doc) => doc.status === statusFilter);
+  }, [documents, statusFilter]);
 
   useEffect(() => {
     Promise.all([fetchCars(), fetchReminders()]).finally(() => setLoading(false));
@@ -229,13 +245,56 @@ const Documents = () => {
           </div>
 
           <div className="lg:col-span-8 space-y-4">
-            <h2 className="font-heading text-lg font-bold text-ink">Vault records</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="font-heading text-lg font-bold text-ink">Vault records</h2>
+              {documents.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter documents by status">
+                  {[
+                    { key: 'all', label: 'All' },
+                    { key: 'valid', label: 'Valid' },
+                    { key: 'expiring_soon', label: 'Expiring soon' },
+                    { key: 'expired', label: 'Expired' },
+                  ].map((pill) => {
+                    const active = statusFilter === pill.key;
+                    return (
+                      <button
+                        key={pill.key}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setStatusFilter(pill.key)}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors tabular-nums ${
+                          active
+                            ? 'border-racing bg-racing text-white'
+                            : 'border-line bg-paper text-ink-secondary hover:text-ink'
+                        }`}
+                      >
+                        {pill.label}
+                        <span className={active ? 'text-white/80' : 'text-ink-muted'}>
+                          {statusCounts[pill.key]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
             {documents.length === 0 ? (
               <div className="sheet p-10 text-center text-sm text-ink-secondary">
                 No documents uploaded for this vehicle yet.
               </div>
+            ) : filteredDocuments.length === 0 ? (
+              <div className="sheet p-10 text-center text-sm text-ink-secondary space-y-2">
+                <p>No documents match this status.</p>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter('all')}
+                  className="text-sm font-semibold text-racing hover:underline underline-offset-4"
+                >
+                  Show all records
+                </button>
+              </div>
             ) : (
-              documents.map((doc) => {
+              filteredDocuments.map((doc) => {
                 const docReminder = reminders.find(
                   (r) => r.document === doc._id || r.document?._id === doc._id
                 );

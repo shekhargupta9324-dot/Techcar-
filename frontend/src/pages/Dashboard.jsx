@@ -25,6 +25,7 @@ const Dashboard = () => {
 
   const [stats, setStats] = useState({
     cars: 0,
+    vehicles: [],
     totalDocs: 0,
     reminders: [],
     docHealth: { valid: 0, expiring: 0, expired: 0 },
@@ -54,15 +55,32 @@ const Dashboard = () => {
         let totalDocs = 0;
         const docTypesPresent = new Set();
 
-        docsResponses.forEach((res) => {
+        const vehicles = docsResponses.map((res, index) => {
           const docs = res.data.data || [];
+          let carValid = 0;
+          let carExpiring = 0;
+          let carExpired = 0;
           totalDocs += docs.length;
           docs.forEach((doc) => {
             docTypesPresent.add(doc.docType);
-            if (doc.status === 'valid') valid++;
-            else if (doc.status === 'expiring_soon') expiring++;
-            else if (doc.status === 'expired') expired++;
+            if (doc.status === 'valid') {
+              valid++;
+              carValid++;
+            } else if (doc.status === 'expiring_soon') {
+              expiring++;
+              carExpiring++;
+            } else if (doc.status === 'expired') {
+              expired++;
+              carExpired++;
+            }
           });
+          return {
+            car: cars[index],
+            docCount: docs.length,
+            validCount: carValid,
+            expiringCount: carExpiring,
+            expiredCount: carExpired,
+          };
         });
 
         const reminders = remRes.data.data || [];
@@ -101,6 +119,7 @@ const Dashboard = () => {
 
         setStats({
           cars: cars.length,
+          vehicles,
           totalDocs,
           reminders,
           docHealth: { valid, expiring, expired },
@@ -401,6 +420,64 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Vehicle compliance summary */}
+      {stats.vehicles.length > 0 && (
+        <div className="sheet overflow-hidden">
+          <div className="flex items-center justify-between border-b border-line bg-paper-muted/50 px-6 py-4">
+            <h2 className="font-heading text-base font-bold text-ink flex items-center gap-2">
+              <Car size={17} className="text-racing" /> Your vehicles
+            </h2>
+            <Link to="/my-cars" className="text-xs font-semibold text-racing hover:underline underline-offset-4">
+              Manage garage
+            </Link>
+          </div>
+          <div className="divide-y divide-line">
+            {stats.vehicles.map(({ car, docCount, expiringCount, expiredCount }) => {
+              const badge =
+                docCount === 0
+                  ? { label: 'No docs', cls: 'bg-paper-muted text-ink-secondary' }
+                  : expiredCount > 0
+                  ? { label: `${expiredCount} expired`, cls: 'bg-danger-soft text-danger' }
+                  : expiringCount > 0
+                  ? { label: `${expiringCount} expiring`, cls: 'bg-amber-soft text-amber-signal' }
+                  : { label: 'All valid', cls: 'bg-ok-soft text-ok' };
+              return (
+                <div
+                  key={car._id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 hover:bg-canvas/70 transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-racing-soft text-racing">
+                      <Car size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-heading text-sm font-bold text-ink truncate">
+                        {car.brand || car.make} {car.model}
+                        {car.year ? <span className="ml-1.5 font-normal text-ink-muted tabular-nums">{car.year}</span> : null}
+                      </p>
+                      <p className="text-xs text-ink-secondary flex flex-wrap items-center gap-2 mt-0.5">
+                        {car.registrationNumber && <span className="font-mono">{car.registrationNumber}</span>}
+                        <span className="text-ink-muted tabular-nums">
+                          {docCount} doc{docCount !== 1 ? 's' : ''}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2.5 pl-[52px] sm:pl-0 shrink-0">
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${badge.cls}`}>
+                      {badge.label}
+                    </span>
+                    <Link to="/documents" className="btn-secondary py-1 px-2.5 text-xs">
+                      View docs
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
