@@ -490,13 +490,33 @@ const PaymentTracker = () => {
         </div>
 
         {filteredPayments.length > 0 && (
-          <div className="flex items-center justify-between border-t border-line bg-paper-muted/50 px-5 py-3 text-sm">
-            <span className="text-ink-secondary tabular-nums">
-              {filteredPayments.length} payment{filteredPayments.length !== 1 ? 's' : ''}
-            </span>
-            <span className="font-heading font-extrabold text-ink tabular-nums">
-              Total: {formatCurrency(filteredPayments.reduce((s, p) => s + Number(p.amount || 0), 0))}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-paper-muted/50 px-5 py-3 text-sm">
+            <div className="flex items-center gap-3">
+              <span className="text-ink-secondary tabular-nums">
+                {filteredPayments.length} payment{filteredPayments.length !== 1 ? 's' : ''}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterType('');
+                    setStatusFilter('');
+                    setSearchTerm('');
+                  }}
+                  className="text-xs font-semibold text-racing hover:underline underline-offset-4"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-4 tabular-nums">
+              <span className="text-xs text-ink-secondary">
+                Avg: <span className="font-semibold text-ink">{formatCurrency(Math.round(filteredPayments.reduce((s, p) => s + Number(p.amount || 0), 0) / filteredPayments.length))}</span>
+              </span>
+              <span className="font-heading font-extrabold text-ink">
+                Total: {formatCurrency(filteredPayments.reduce((s, p) => s + Number(p.amount || 0), 0))}
+              </span>
+            </div>
           </div>
         )}
       </div>

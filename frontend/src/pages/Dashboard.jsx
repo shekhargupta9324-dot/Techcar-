@@ -450,7 +450,7 @@ const Dashboard = () => {
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${badge.cls}`}>
                       {badge.label}
                     </span>
-                    <Link to="/documents" className="btn-secondary py-1 px-2.5 text-xs">
+                    <Link to={`/documents?car=${car._id}`} className="btn-secondary py-1 px-2.5 text-xs">
                       View docs
                     </Link>
                   </div>

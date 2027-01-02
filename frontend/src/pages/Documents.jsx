@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api';
 import { FileText, Upload, Calendar, Bell, X, Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -12,7 +12,15 @@ const STATUS_STYLE = {
   expired: 'bg-danger-soft text-danger',
 };
 
+const formatFileSize = (bytes) => {
+  if (!bytes) return '';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
 const Documents = () => {
+  const [searchParams] = useSearchParams();
+  const requestedCarId = searchParams.get('car');
   const [cars, setCars] = useState([]);
   const [selectedCar, setSelectedCar] = useState('');
   const [documents, setDocuments] = useState([]);
@@ -45,8 +53,27 @@ const Documents = () => {
   }, [documents, statusFilter]);
 
   useEffect(() => {
-    Promise.all([fetchCars(), fetchReminders()]).finally(() => setLoading(false));
-  }, []);
+    const loadInitial = async () => {
+      try {
+        const [carsRes, remRes] = await Promise.all([
+          api.get('/cars'),
+          api.get('/reminders'),
+        ]);
+        const list = carsRes.data.data || [];
+        setCars(list);
+        setReminders(remRes.data.data || []);
+        if (list.length > 0) {
+          const matched = requestedCarId && list.find((c) => c._id === requestedCarId);
+          setSelectedCar(matched ? matched._id : list[0]._id);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadInitial();
+  }, [requestedCarId]);
 
   const closePreview = () => {
     setViewDoc((prev) => {
@@ -77,17 +104,6 @@ const Documents = () => {
     try {
       const res = await api.get('/reminders');
       setReminders(res.data.data || []);
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const fetchCars = async () => {
-    try {
-      const res = await api.get('/cars');
-      const list = res.data.data || [];
-      setCars(list);
-      if (list.length > 0) setSelectedCar(list[0]._id);
     } catch (err) {
       console.error(err);
     }
@@ -294,6 +310,25 @@ const Documents = () => {
                     setFile(picked);
                   }}
                 />
+                {file && (
+                  <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-xs animate-rise">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-ink">{file.name}</p>
+                      <p className="text-ink-muted tabular-nums">{formatFileSize(file.size)}</p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Remove selected file"
+                      onClick={() => {
+                        setFile(null);
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                      className="rounded p-1 text-ink-muted hover:bg-paper-muted hover:text-ink"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <button type="submit" disabled={!file || uploading} className="btn-primary w-full mt-2">
