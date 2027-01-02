@@ -256,10 +256,14 @@ const PaymentTracker = () => {
               value: formatCurrency(stats.count > 0 ? Math.round(stats.totalSpent / stats.count) : 0),
               icon: IndianRupee,
             },
-          ].map((item) => {
+          ].map((item, idx) => {
             const StatIcon = item.icon;
             return (
-              <div key={item.label} className="sheet p-5 flex items-start justify-between">
+              <div
+                key={item.label}
+                style={{ '--delay': `${idx * 55}ms` }}
+                className="sheet card-interactive p-5 flex items-start justify-between animate-rise"
+              >
                 <div>
                   <p className="text-xs font-medium text-ink-muted">{item.label}</p>
                   <p className="mt-1.5 font-heading text-2xl font-extrabold text-ink tabular-nums">{item.value}</p>
@@ -578,10 +582,10 @@ const PaymentTracker = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-payment-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
           onClick={() => setShowForm(false)}
         >
-          <div className="sheet w-full max-w-lg shadow-lift overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="sheet w-full max-w-lg shadow-lift overflow-hidden animate-modal" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-paper-muted/50">
               <div>
                 <h2 id="add-payment-title" className="font-heading text-lg font-bold text-ink">New payment</h2>

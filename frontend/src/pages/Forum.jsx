@@ -264,9 +264,9 @@ const Forum = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredPosts.map((post) => (
-            <Link key={post._id} to={`/forum/${post._id}`} className="block group">
-              <div className="sheet p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-racing/40">
+          {filteredPosts.map((post, idx) => (
+            <Link key={post._id} to={`/forum/${post._id}`} className="block group animate-rise" style={{ '--delay': `${Math.min(idx, 6) * 40}ms` }}>
+              <div className="sheet card-interactive p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2.5 mb-2">
                     <h2 className="font-heading text-lg font-bold text-ink group-hover:text-racing transition-colors">

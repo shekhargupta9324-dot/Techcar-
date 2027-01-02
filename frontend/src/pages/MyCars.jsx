@@ -192,7 +192,7 @@ const MyCars = () => {
           {cars.map((car) => (
             <div
               key={car._id}
-              className="sheet p-6 flex items-start justify-between gap-4 hover:border-racing/30"
+              className="sheet card-interactive p-6 flex items-start justify-between gap-4"
             >
               <div className="flex items-start gap-4 min-w-0">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-racing-soft text-racing">
@@ -228,11 +228,11 @@ const MyCars = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-car-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
           onClick={() => setVehicleToDelete(null)}
         >
           <div
-            className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift"
+            className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift animate-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="delete-car-title" className="font-heading text-xl font-bold text-ink mb-2">

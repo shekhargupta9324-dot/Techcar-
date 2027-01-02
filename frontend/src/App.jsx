@@ -76,24 +76,26 @@ function App() {
       {useSidebar && <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />}
       <main className={useSidebar ? 'lg:pl-64 pt-14 lg:pt-0 min-h-screen' : isPublic && location.pathname !== '/' ? 'min-h-screen' : 'pt-16 min-h-screen'}>
         <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+          <div key={location.pathname} className="animate-page">
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/my-cars" element={<MyCars />} />
-              <Route path="/documents" element={<Documents />} />
-              <Route path="/recommend" element={<Recommendation />} />
-              <Route path="/location" element={<LocationFinder />} />
-              <Route path="/chatbot" element={<Chatbot />} />
-              <Route path="/payments" element={<PaymentTracker />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/forum" element={<Forum />} />
-              <Route path="/forum/:id" element={<DiscussionDetail />} />
-            </Route>
-          </Routes>
+              <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/my-cars" element={<MyCars />} />
+                <Route path="/documents" element={<Documents />} />
+                <Route path="/recommend" element={<Recommendation />} />
+                <Route path="/location" element={<LocationFinder />} />
+                <Route path="/chatbot" element={<Chatbot />} />
+                <Route path="/payments" element={<PaymentTracker />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/forum" element={<Forum />} />
+                <Route path="/forum/:id" element={<DiscussionDetail />} />
+              </Route>
+            </Routes>
+          </div>
         </Suspense>
       </main>
     </div>

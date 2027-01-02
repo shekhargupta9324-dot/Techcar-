@@ -148,7 +148,7 @@ const Recommendation = () => {
                 step="1"
                 value={budgetIndex}
                 onChange={(e) => setFormData({ ...formData, budget_range: BUDGET_LEVELS[Number(e.target.value)] })}
-                className="w-full accent-[#0f3d2e] cursor-pointer"
+                className="range-track w-full cursor-pointer"
               />
               <div className="mt-1.5 flex justify-between text-xs text-ink-muted">
                 {BUDGET_LEVELS.map((level) => (
@@ -258,7 +258,11 @@ const Recommendation = () => {
             const ringColor = index === 0 ? '#0f3d2e' : index === 1 ? '#15803d' : '#b96f00';
 
             return (
-              <div key={`${car.brand}-${car.model}-${index}`} className="sheet overflow-hidden">
+              <div
+                key={`${car.brand}-${car.model}-${index}`}
+                style={{ '--delay': `${index * 65}ms` }}
+                className="sheet card-interactive overflow-hidden animate-rise"
+              >
                 <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
                   <div>
                     <span className="inline-block rounded-full bg-racing-soft px-2.5 py-0.5 text-[11px] font-semibold text-racing mb-2">

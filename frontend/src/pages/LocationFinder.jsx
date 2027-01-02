@@ -116,7 +116,8 @@ const LocationFinder = () => {
           {results.map((loc, idx) => (
             <div
               key={`${loc.name}-${idx}`}
-              className="sheet p-6 flex flex-col justify-between gap-5 hover:border-racing/35"
+              style={{ '--delay': `${Math.min(idx, 6) * 45}ms` }}
+              className="sheet card-interactive p-6 flex flex-col justify-between gap-5 animate-rise"
             >
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-racing-soft text-racing">

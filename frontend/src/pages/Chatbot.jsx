@@ -70,7 +70,7 @@ const Chatbot = () => {
 
       <div className="sheet flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 mb-4">
         {messages.map((msg, i) => (
-          <div key={i} className={`flex w-full ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+          <div key={i} className={`flex w-full animate-rise ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
               className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 flex gap-3 text-sm leading-relaxed ${
                 msg.sender === 'user'

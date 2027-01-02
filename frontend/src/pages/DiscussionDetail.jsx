@@ -253,10 +253,10 @@ const DiscussionDetail = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
           onClick={() => setShowResolveModal(false)}
         >
-          <div className="sheet w-full max-w-md p-6 shadow-lift" onClick={(e) => e.stopPropagation()}>
+          <div className="sheet w-full max-w-md p-6 shadow-lift animate-modal" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between mb-3">
               <div className="flex items-center gap-2.5 text-ok">
                 <AlertTriangle size={20} />

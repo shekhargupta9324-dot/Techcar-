@@ -35,6 +35,13 @@ const Dashboard = () => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [ringReady, setRingReady] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    const raf = requestAnimationFrame(() => setRingReady(true));
+    return () => cancelAnimationFrame(raf);
+  }, [loading]);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -188,7 +195,7 @@ const Dashboard = () => {
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="sheet p-5 flex items-start justify-between">
+        <div className="sheet card-interactive p-5 flex items-start justify-between animate-rise" style={{ '--delay': '0ms' }}>
           <div>
             <p className="text-xs font-medium text-ink-muted">Active vehicles</p>
             <p className="mt-1.5 font-heading text-3xl font-extrabold text-ink tabular-nums">{stats.cars}</p>
@@ -199,7 +206,7 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className="sheet p-5 flex items-start justify-between">
+        <div className="sheet card-interactive p-5 flex items-start justify-between animate-rise" style={{ '--delay': '60ms' }}>
           <div>
             <p className="text-xs font-medium text-ink-muted">Stored documents</p>
             <p className="mt-1.5 font-heading text-3xl font-extrabold text-ink tabular-nums">{stats.totalDocs}</p>
@@ -210,7 +217,7 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <div className={`sheet p-5 flex items-start justify-between ${stats.reminders.length > 0 ? 'border-amber-signal/35 bg-amber-soft/35' : ''}`}>
+        <div className={`sheet card-interactive p-5 flex items-start justify-between animate-rise ${stats.reminders.length > 0 ? 'border-amber-signal/35 bg-amber-soft/35' : ''}`} style={{ '--delay': '120ms' }}>
           <div>
             <p className="text-xs font-medium text-ink-muted">Active reminders</p>
             <p className="mt-1.5 font-heading text-3xl font-extrabold text-ink tabular-nums">{stats.reminders.length}</p>
@@ -255,8 +262,8 @@ const Dashboard = () => {
                   strokeWidth="10"
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 52}
-                  strokeDashoffset={2 * Math.PI * 52 * (1 - (stats.securityScore || 0) / 100)}
-                  className="transition-all duration-700"
+                  strokeDashoffset={2 * Math.PI * 52 * (1 - (ringReady ? stats.securityScore || 0 : 0) / 100)}
+                  style={{ transition: 'stroke-dashoffset 800ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">

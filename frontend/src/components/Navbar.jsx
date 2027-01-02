@@ -210,8 +210,8 @@ const Navbar = ({ useSidebar = false, onOpenSearch }) => {
         {/* Mobile drawer overlay */}
         {menuOpen && (
           <div className="lg:hidden fixed inset-0 z-50 flex">
-            <div className="fixed inset-0 bg-ink/40 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
-            <div className="relative w-72 max-w-[82vw] h-full shadow-lift">
+            <div className="fixed inset-0 bg-ink/40 backdrop-blur-sm animate-backdrop" onClick={() => setMenuOpen(false)} />
+            <div className="relative w-72 max-w-[82vw] h-full shadow-lift animate-drawer">
               <SidebarContent
                 user={user}
                 initials={initials}

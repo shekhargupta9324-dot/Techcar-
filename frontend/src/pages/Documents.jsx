@@ -338,7 +338,7 @@ const Documents = () => {
                 return (
                   <div
                     key={doc._id}
-                    className="sheet p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-racing/30"
+                    className="sheet card-interactive p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-start gap-4">
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-racing-soft text-racing">
@@ -393,11 +393,11 @@ const Documents = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Document preview"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 backdrop-blur-sm p-4 animate-backdrop"
           onClick={closePreview}
         >
           <div
-            className="sheet w-full max-w-4xl h-[80vh] flex flex-col p-3 shadow-lift"
+            className="sheet w-full max-w-4xl h-[80vh] flex flex-col p-3 shadow-lift animate-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-2 pb-3 border-b border-line mb-3">
@@ -427,11 +427,11 @@ const Documents = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reminder-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
           onClick={() => setReminderDoc(null)}
         >
           <div
-            className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift"
+            className="sheet p-6 sm:p-7 w-full max-w-md shadow-lift animate-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="reminder-modal-title" className="font-heading text-xl font-bold text-ink mb-2">

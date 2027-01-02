@@ -100,7 +100,7 @@ const CommandPalette = ({ open, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-label="Quick command palette"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/45 backdrop-blur-sm px-4 pt-[12vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/45 backdrop-blur-sm px-4 pt-[12vh] animate-backdrop"
       onClick={() => {
         setQuery('');
         setActiveIndex(0);
@@ -108,7 +108,7 @@ const CommandPalette = ({ open, onClose }) => {
       }}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-paper shadow-lift"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-paper shadow-lift animate-modal"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
