@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { flushSync } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../store/authSlice';
@@ -146,10 +145,8 @@ const Navbar = ({ useSidebar = false, onOpenSearch }) => {
 
   const handleLogout = () => {
     setMenuOpen(false);
-    flushSync(() => {
-      navigate('/', { replace: true });
-    });
     dispatch(logout());
+    navigate('/', { replace: true });
     toast.info('Signed out.');
   };
 

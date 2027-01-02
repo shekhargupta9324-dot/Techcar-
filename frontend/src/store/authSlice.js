@@ -6,6 +6,7 @@ const initialState = {
     token: localStorage.getItem('token'),
     loading: true,
     error: null,
+    signedOut: false,
 };
 
 export const fetchUser = createAsyncThunk('auth/fetchUser', async (_, { rejectWithValue }) => {
@@ -68,6 +69,7 @@ const authSlice = createSlice({
         logout: (state) => {
             state.user = null;
             state.token = null;
+            state.signedOut = true;
             localStorage.removeItem('token');
         },
         setLoading: (state, action) => {
@@ -92,10 +94,12 @@ const authSlice = createSlice({
             .addCase(loginUser.fulfilled, (state, action) => {
                 state.token = action.payload.token;
                 state.user = action.payload;
+                state.signedOut = false;
             })
             .addCase(registerUser.fulfilled, (state, action) => {
                 state.token = action.payload.token;
                 state.user = action.payload;
+                state.signedOut = false;
             })
             .addCase(updateProfile.fulfilled, (state, action) => {
                 if (action.payload?.token) {

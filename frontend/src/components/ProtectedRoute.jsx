@@ -2,7 +2,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 
 const ProtectedRoute = ({ adminOnly = false }) => {
-  const { user, loading } = useSelector((state) => state.auth);
+  const { user, loading, signedOut } = useSelector((state) => state.auth);
 
   if (loading) {
     return (
@@ -14,7 +14,7 @@ const ProtectedRoute = ({ adminOnly = false }) => {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={signedOut ? '/' : '/login'} replace />;
   }
 
   if (adminOnly && user.role !== 'admin') {
