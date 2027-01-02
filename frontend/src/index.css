@@ -120,15 +120,7 @@
     @apply rounded-xl border border-line bg-paper shadow-sheet transition-colors duration-150;
   }
 
-  .glass-card {
-    @apply rounded-xl border border-line bg-paper shadow-sheet transition-colors duration-150;
-  }
-
   .input-field {
-    @apply w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/75 outline-none transition-colors duration-150 focus:border-racing focus:ring-2 focus:ring-racing/20 disabled:bg-paper-muted disabled:text-ink-muted;
-  }
-
-  .input-glow {
     @apply w-full rounded-lg border border-line-strong bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/75 outline-none transition-colors duration-150 focus:border-racing focus:ring-2 focus:ring-racing/20 disabled:bg-paper-muted disabled:text-ink-muted;
   }
 
