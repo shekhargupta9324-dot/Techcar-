@@ -31,12 +31,14 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Lint (non-blocking until existing issues are resolved)
+      - name: Run unit tests
+        run: npm test
+
+      - name: Lint
         run: npm run lint
-        continue-on-error: true
 
   backend:
-    name: Backend syntax check
+    name: Backend syntax & unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,10 +46,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
 
       - name: Check JS/MJS syntax
         run: |
           find backend \( -name '*.js' -o -name '*.mjs' \) -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check
+
+      - name: Run unit tests
+        working-directory: backend
+        run: npm test
 
   ai-service:
     name: AI service syntax check
