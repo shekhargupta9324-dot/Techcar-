@@ -33,6 +33,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
 import { useTheme } from '../context/ThemeContext';
+import { buildPaymentsCsv, sortPayments } from '../utils/payments';
 
 const TYPE_META = {
   Service: { icon: Receipt, color: '#0f3d2e' },
@@ -52,12 +53,6 @@ const TYPES = ['Service', 'Challan', 'Insurance', 'RoadTax', 'Other'];
 
 const formatCurrency = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
-
-const escapeCsvCell = (value) => {
-  const str = String(value ?? '');
-  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-  return `"${safe.replace(/"/g, '""')}"`;
-};
 
 const PaymentTracker = () => {
   const { theme } = useTheme();
@@ -157,14 +152,7 @@ const PaymentTracker = () => {
           (p.car && `${p.car.brand || p.car.make || ''} ${p.car.model || ''}`.toLowerCase().includes(q))
       );
     }
-    const sorted = [...list];
-    sorted.sort((a, b) => {
-      if (sortBy === 'oldest') return new Date(a.date) - new Date(b.date);
-      if (sortBy === 'highest') return Number(b.amount || 0) - Number(a.amount || 0);
-      if (sortBy === 'lowest') return Number(a.amount || 0) - Number(b.amount || 0);
-      return new Date(b.date) - new Date(a.date);
-    });
-    return sorted;
+    return sortPayments(list, sortBy);
   }, [payments, filterType, statusFilter, searchTerm, sortBy]);
 
   const hasActiveFilters = Boolean(filterType || statusFilter || searchTerm);
@@ -174,24 +162,7 @@ const PaymentTracker = () => {
       toast.info('No payment records to export.');
       return;
     }
-    const headers = ['Date', 'Type', 'Vehicle', 'Registration', 'Amount (INR)', 'Status', 'Transaction ID', 'Note'];
-    const rows = filteredPayments.map((p) => {
-      const carLabel = p.car ? `${p.car.brand || p.car.make || ''} ${p.car.model || ''}`.trim() : '';
-      const dateStr = p.date ? new Date(p.date).toISOString().split('T')[0] : '';
-      return [
-        dateStr,
-        p.paymentType || '',
-        carLabel,
-        p.car?.registrationNumber || '',
-        Number(p.amount || 0),
-        p.status || '',
-        p.transactionId || '',
-        p.note || '',
-      ]
-        .map(escapeCsvCell)
-        .join(',');
-    });
-    const csv = [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n');
+    const csv = buildPaymentsCsv(filteredPayments);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
