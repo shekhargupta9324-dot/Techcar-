@@ -14,26 +14,12 @@ import {
   Calendar,
   Car,
   Search,
-  Loader2,
 } from 'lucide-react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  PieChart,
-  Pie,
-} from 'recharts';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
 import { useTheme } from '../context/ThemeContext';
 import { buildPaymentsCsv, sortPayments } from '../utils/payments';
+import PaymentCharts from '../components/payments/PaymentCharts';
+import AddPaymentModal from '../components/payments/AddPaymentModal';
 
 const TYPE_META = {
   Service: { icon: Receipt, color: '#0f3d2e' },
@@ -278,80 +264,12 @@ const PaymentTracker = () => {
       )}
 
       {stats && stats.count > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-7">
-          <div className="sheet p-6 min-w-0">
-            <h2 className="font-heading text-base font-bold text-ink mb-4 flex items-center gap-2">
-              <TrendingUp size={16} className="text-racing" /> Spending by category
-            </h2>
-            <div className="w-full min-w-0 h-[220px]">
-              <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={barData} barSize={32} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: isDark ? '#b3c2bc' : '#45524e', fontSize: 12 }} />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: isDark ? '#8a9c95' : '#60706b', fontSize: 11 }}
-                    tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      background: isDark ? '#161f1c' : '#ffffff',
-                      border: isDark ? '1px solid #2b3c35' : '1px solid #d7dfdc',
-                      borderRadius: 8,
-                      fontSize: 13,
-                      color: isDark ? '#edf2ef' : '#141918',
-                    }}
-                    formatter={(value) => [formatCurrency(value), 'Amount']}
-                    cursor={{ fill: isDark ? 'rgba(114,214,171,0.08)' : 'rgba(15,61,46,0.06)' }}
-                  />
-                  <Bar dataKey="amount" radius={[6, 6, 0, 0]} isAnimationActive={false}>
-                    {barData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.fill} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="sheet p-6 min-w-0">
-            <h2 className="font-heading text-base font-bold text-ink mb-4 flex items-center gap-2">
-              <CreditCard size={16} className="text-racing" /> Distribution
-            </h2>
-            <div className="flex flex-col sm:flex-row items-center gap-6 min-h-[220px]">
-              <div className="w-full sm:w-1/2 min-w-0 h-[200px]">
-                <ResponsiveContainer width="100%" height={200}>
-                  <PieChart>
-                    <Pie data={pieData} cx="50%" cy="50%" innerRadius={52} outerRadius={80} paddingAngle={3} dataKey="value" stroke="none" isAnimationActive={false}>
-                      {pieData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        background: isDark ? '#161f1c' : '#ffffff',
-                        border: isDark ? '1px solid #2b3c35' : '1px solid #d7dfdc',
-                        borderRadius: 8,
-                        fontSize: 13,
-                        color: isDark ? '#edf2ef' : '#141918',
-                      }}
-                      formatter={(value) => [formatCurrency(value), 'Amount']}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex-1 w-full space-y-2.5">
-                {pieData.map((d) => (
-                  <div key={d.name} className="flex items-center gap-2.5 text-sm">
-                    <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: d.color }} />
-                    <span className="text-ink-secondary flex-1">{d.name}</span>
-                    <span className="font-heading font-bold text-ink tabular-nums">{formatCurrency(d.value)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <PaymentCharts
+          barData={barData}
+          pieData={pieData}
+          isDark={isDark}
+          formatCurrency={formatCurrency}
+        />
       )}
 
       {/* Search + filter + sort */}
@@ -578,149 +496,16 @@ const PaymentTracker = () => {
       </div>
 
       {showForm && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="add-payment-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 backdrop-blur-sm p-4 animate-backdrop"
-          onClick={() => setShowForm(false)}
-        >
-          <div className="sheet w-full max-w-lg shadow-lift overflow-hidden animate-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-line px-6 py-4 bg-paper-muted/50">
-              <div>
-                <h2 id="add-payment-title" className="font-heading text-lg font-bold text-ink">New payment</h2>
-                <p className="text-xs text-ink-secondary">Record a vehicle expense</p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close modal"
-                onClick={() => setShowForm(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-paper-muted hover:text-ink"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="pay-type" className="field-label">Type</label>
-                  <select
-                    id="pay-type"
-                    className="input-field"
-                    value={formData.paymentType}
-                    onChange={(e) => setFormData({ ...formData, paymentType: e.target.value })}
-                  >
-                    {TYPES.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="pay-amount" className="field-label">Amount (₹)</label>
-                  <input
-                    id="pay-amount"
-                    type="number"
-                    min="0"
-                    className="input-field tabular-nums"
-                    placeholder="0"
-                    value={formData.amount}
-                    onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="pay-car" className="field-label">
-                    Vehicle <span className="text-ink-muted font-normal">(optional)</span>
-                  </label>
-                  <select
-                    id="pay-car"
-                    className="input-field"
-                    value={formData.carId}
-                    onChange={(e) => setFormData({ ...formData, carId: e.target.value })}
-                  >
-                    <option value="">No vehicle</option>
-                    {cars.map((c) => (
-                      <option key={c._id} value={c._id}>
-                        {c.brand || c.make} {c.model} {c.registrationNumber ? `(${c.registrationNumber})` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="pay-status" className="field-label">Status</label>
-                  <select
-                    id="pay-status"
-                    className="input-field"
-                    value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  >
-                    <option value="completed">Completed</option>
-                    <option value="pending">Pending</option>
-                    <option value="failed">Failed</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <p className="field-label">
-                  Date <span className="text-ink-muted font-normal">(defaults to today)</span>
-                </p>
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    value={formData.date ? dayjs(formData.date) : null}
-                    onChange={(newValue) => setFormData({ ...formData, date: newValue ? newValue.toDate() : null })}
-                    sx={{
-                      width: '100%',
-                      '& .MuiInputBase-root': {
-                        color: isDark ? '#edf2ef' : '#141918',
-                        fontFamily: 'Public Sans, sans-serif',
-                        fontSize: '14px',
-                        backgroundColor: isDark ? '#161f1c' : '#ffffff',
-                        border: isDark ? '1px solid #3e544b' : '1px solid #b8c5c0',
-                        borderRadius: '8px',
-                        '&:hover': { borderColor: isDark ? '#72d6ab' : '#0f3d2e' },
-                        '&.Mui-focused': { borderColor: isDark ? '#72d6ab' : '#0f3d2e' },
-                      },
-                      '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-                      '& .MuiInputBase-input': { padding: '10px 14px' },
-                      '& .MuiSvgIcon-root': { color: isDark ? '#8a9c95' : '#60706b' },
-                    }}
-                  />
-                </LocalizationProvider>
-              </div>
-
-              <div>
-                <label htmlFor="pay-note" className="field-label">
-                  Note <span className="text-ink-muted font-normal">(optional)</span>
-                </label>
-                <input
-                  id="pay-note"
-                  type="text"
-                  className="input-field"
-                  placeholder="e.g. Oil change, brake pad service"
-                  value={formData.note}
-                  onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                />
-              </div>
-
-              <div className="flex justify-end gap-2.5 pt-2">
-                <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">
-                  Cancel
-                </button>
-                <button type="submit" disabled={formLoading || !formData.amount} className="btn-primary">
-                  {formLoading ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-                  {formLoading ? 'Saving...' : 'Add payment'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <AddPaymentModal
+          types={TYPES}
+          cars={cars}
+          formData={formData}
+          setFormData={setFormData}
+          formLoading={formLoading}
+          isDark={isDark}
+          onSubmit={handleSubmit}
+          onClose={() => setShowForm(false)}
+        />
       )}
     </div>
   );
