@@ -49,6 +49,7 @@ const Recommendation = () => {
   });
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [serviceError, setServiceError] = useState('');
 
   const budgetIndex = Math.max(0, BUDGET_LEVELS.indexOf(formData.budget_range));
 
@@ -56,6 +57,7 @@ const Recommendation = () => {
     e.preventDefault();
     setLoading(true);
     setResults([]);
+    setServiceError('');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
@@ -77,11 +79,12 @@ const Recommendation = () => {
       }
     } catch (err) {
       console.error(err);
-      toast.error(
+      const msg =
         err.name === 'AbortError'
           ? 'Recommendation service timed out.'
-          : 'Could not reach the recommendation service.'
-      );
+          : 'Could not reach the recommendation service. Start the AI service on port 8000 or set VITE_AI_URL.';
+      setServiceError(msg);
+      toast.error(msg);
     } finally {
       clearTimeout(timer);
       setLoading(false);
@@ -229,7 +232,14 @@ const Recommendation = () => {
         <div className="lg:col-span-7 space-y-4">
           <h2 className="font-heading text-lg font-bold text-ink">Recommended matches</h2>
 
-          {results.length === 0 && !loading && (
+          {results.length === 0 && !loading && serviceError && (
+            <div role="alert" className="sheet p-8 border-danger/30 bg-danger-soft/40 space-y-2">
+              <p className="font-heading text-base font-bold text-danger">Recommender unavailable</p>
+              <p className="text-sm text-ink-secondary">{serviceError}</p>
+            </div>
+          )}
+
+          {results.length === 0 && !loading && !serviceError && (
             <div className="sheet p-12 text-center border-dashed flex flex-col items-center">
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-racing-soft text-racing">
                 <Car size={22} />

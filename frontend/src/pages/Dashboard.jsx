@@ -346,7 +346,7 @@ const Dashboard = () => {
             </span>
           </div>
 
-          <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[340px]">
+          <div className="flex-1 p-4 pb-5 space-y-3 overflow-y-auto max-h-[360px]">
             {stats.reminders.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-ok-soft text-ok">

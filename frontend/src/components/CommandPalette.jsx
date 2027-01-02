@@ -116,6 +116,8 @@ const CommandPalette = ({ open, onClose }) => {
           <Search size={17} className="shrink-0 text-ink-muted" />
           <input
             ref={inputRef}
+            id="command-palette-search"
+            name="commandSearch"
             type="text"
             aria-label="Search pages and actions"
             placeholder="Jump to a page or action..."

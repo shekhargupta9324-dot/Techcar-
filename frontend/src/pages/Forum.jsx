@@ -197,6 +197,8 @@ const Forum = () => {
           <div className="relative flex-1 max-w-sm">
             <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
+              id="forum-search"
+              name="forumSearch"
               type="text"
               aria-label="Search discussions"
               placeholder="Search title, tag, or author..."

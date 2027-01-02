@@ -253,7 +253,9 @@ const Profile = () => {
                 <div className="relative">
                   <input
                     id="prof-new-pw"
+                    name="newPassword"
                     type={newPasswordVisible ? 'text' : 'password'}
+                    autoComplete="new-password"
                     className={`input-field pr-10 ${
                       isPasswordTooShort ? 'border-danger' : newPassword.length >= MIN_PW_LENGTH ? 'border-ok' : ''
                     }`}
@@ -293,7 +295,9 @@ const Profile = () => {
                   <div className="relative">
                     <input
                       id="prof-cur-pw"
+                      name="currentPassword"
                       type={currentPasswordVisible ? 'text' : 'password'}
+                      autoComplete="current-password"
                       className={`input-field pr-16 ${
                         currentPwMatch === true ? 'border-ok' : currentPwMatch === false ? 'border-danger' : ''
                       }`}

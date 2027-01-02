@@ -278,6 +278,8 @@ const PaymentTracker = () => {
           <div className="relative flex-1 max-w-sm">
             <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
+              id="pay-search"
+              name="paymentSearch"
               type="text"
               aria-label="Search payments"
               placeholder="Search note, vehicle, or TXN..."
@@ -289,6 +291,8 @@ const PaymentTracker = () => {
 
           <div className="flex flex-wrap items-center gap-2.5 sm:ml-auto">
             <select
+              id="pay-filter-status"
+              name="paymentStatus"
               aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -301,6 +305,8 @@ const PaymentTracker = () => {
             </select>
 
             <select
+              id="pay-sort"
+              name="paymentSort"
               aria-label="Sort payments"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}

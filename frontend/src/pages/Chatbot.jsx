@@ -119,6 +119,8 @@ const Chatbot = () => {
 
       <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
         <input
+          id="chat-input"
+          name="chatMessage"
           type="text"
           aria-label="Ask the garage assistant a question"
           value={input}
