@@ -21,5 +21,5 @@ COPY . .
 
 EXPOSE 8000
 
-# Generating the dummy dataset, training the recommendation ml model, then standing up FastAPI
+# Train the recommendation model and start FastAPI
 CMD python train_model.py && uvicorn main:app --host 0.0.0.0 --port 8000

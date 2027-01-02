@@ -1,7 +1,7 @@
 {
-  "name": "intellicar-backend",
+  "name": "techcar-backend",
   "version": "1.0.0",
-  "description": "Backend for IntelliCar System",
+  "description": "Backend API for Techcar",
   "main": "server.js",
   "type": "module",
   "scripts": {
