@@ -48,26 +48,23 @@ class CarRecommendationEngine:
             max_prob = max(top_probs) if len(top_probs) > 0 else 1.0
 
             for i, car_name in enumerate(top_classes):
-                # Lookup details for this car
-                meta_row = self.metadata[self.metadata['car'] == car_name].iloc[0]
-                
-                # Calculate intuitive Match Score (Attribute Match %)
-                # We check 4 attributes: purpose, budget_range, fuel_type, seating
+                matches_df = self.metadata[self.metadata['car'] == car_name]
+                if matches_df.empty:
+                    continue
+                meta_row = matches_df.iloc[0]
+
                 matches = 0
-                if str(meta_row['purpose']) == purpose: matches += 1
-                if str(meta_row['budget_range']) == normalized_budget: matches += 1
-                if str(meta_row['fuel_type']) == fuel_type: matches += 1
-                if int(meta_row['seating']) == int(seating_capacity): matches += 1
-                
-                # Base score is based on matching percentage (0, 25, 50, 75, 100)
-                # We use the model's confidence to add a small variation to break ties
+                if str(meta_row['purpose']) == purpose:
+                    matches += 1
+                if str(meta_row['budget_range']) == normalized_budget:
+                    matches += 1
+                if str(meta_row['fuel_type']) == fuel_type:
+                    matches += 1
+                if int(meta_row['seating']) == int(seating_capacity):
+                    matches += 1
+
                 base_score = (matches / 4) * 100
-                
-                # Confidence boost: relative to the top recommendation
-                # This ensures the best model recommendation among 100% matches stays at the top
                 confidence_bonus = (top_probs[i] / (max_prob + 1e-6)) * 5
-                
-                # Combine and cap at 100
                 final_score = round(min(100.0, base_score + (confidence_bonus if matches == 4 else confidence_bonus / 2)), 2)
 
                 results.append({
@@ -76,12 +73,14 @@ class CarRecommendationEngine:
                     "confidence_score": final_score,
                     "brand": str(meta_row['brand']),
                     "model": str(meta_row['model']),
+                    "fuel_type": str(meta_row['fuel_type']),
+                    "segment": str(meta_row['purpose']),
                     "price_inr": float(meta_row['price']),
                     "rating": float(meta_row['rating']),
-                    "reasoning": f"This {meta_row['brand']} {meta_row['model']} is suitable for {meta_row['purpose']} and falls into the {meta_row['budget_range']} budget range. It runs on {meta_row['fuel_type']} and has {meta_row['seating']} seats."
+                    "reasoning": f"This {meta_row['brand']} {meta_row['model']} fits {meta_row['purpose']} needs in the {meta_row['budget_range']} tier with {meta_row['fuel_type']} power and {meta_row['seating']} seats."
                 })
             return {"recommendations": results}
-        except Exception as e:
-            return {"error": str(e)}
+        except Exception:
+            return {"error": "Unable to compute recommendations right now."}
 
 engine = CarRecommendationEngine()
